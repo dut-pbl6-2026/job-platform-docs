@@ -340,7 +340,7 @@ API Gateway đóng vai trò là điểm vào duy nhất cho tất cả yêu cầ
 | `GET /api/companies/mine` | Job Service | Có, vai trò Nhà tuyển dụng (gateway #51, route chính xác đứng trước catch-all ẩn danh của companies) |
 | `/api/companies/me/join-request`, `/api/companies/me/join-request/escalate` | Job Service | Có |
 | `POST /api/companies`, `PUT /api/companies/{id}`, `POST /api/companies/{id}/invite-codes`, `/api/companies/{id}/join-requests*` | Job Service | Có, vai trò Nhà tuyển dụng (kiểm tra chủ sở hữu trong service) |
-| `/api/health` | Gateway (tổng hợp) | Không |
+| `/api/health` | Gateway (tổng hợp) | Có (`Admin`); `GET /health` chỉ trả trạng thái tổng, không cần đăng nhập |
 
 Bảng này là góc nhìn định tuyến thô. Chính sách theo từng route ở §8.8.2.1 (Chính sách route của Gateway) là căn cứ và chi tiết hơn: các thao tác đọc công khai dưới `/api/jobs/*`, `/api/search/*`, `/api/companies/*`, `GET /api/profiles/{userId}` và `/api/applications/status-flow` là ẩn danh, còn các route thay đổi dữ liệu dưới cùng các tiền tố đó cần token, và cần vai trò khi bảng trên ghi. Route không có chính sách là ẩn danh; gọi route được bảo vệ mà không có token trả `401`, sai vai trò trả `403`.
 

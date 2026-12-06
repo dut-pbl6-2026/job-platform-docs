@@ -389,7 +389,7 @@ số ứng viên mỗi bên bị giới hạn (mặc định 600). Tìm theo t�
 (`minimum_should_match: 100%`), và một tin chỉ được thêm từ phía vector khi phía từ khoá không tìm
 được gì và điểm vượt `SEARCH_HYBRID_MIN_VECTOR_SCORE` (mặc định 0.72): nếu không có ngưỡng này mọi
 truy vấn trả về toàn bộ chỉ mục, vì mô hình cục bộ chỉ chấm tin không liên quan thấp hơn tin khớp
-khoảng 0.1. Endpoint thô `GET /api/search/jobs/semantic` vẫn giữ để đánh giá; giao diện sản phẩm
+khoảng 0.1. Endpoint thô `GET /api/search/jobs/semantic` vẫn giữ để đánh giá và chỉ admin gọi được qua gateway; giao diện sản phẩm
 xếp hạng qua đường hybrid và không cần thay đổi.
 
 #### 5.8.2 Yêu cầu chức năng
