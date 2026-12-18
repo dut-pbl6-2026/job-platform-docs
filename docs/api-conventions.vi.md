@@ -18,10 +18,10 @@ Tài liệu này chốt **một** quy ước cho mọi repo. SRS quy định *c�
 | Tập con cũng dùng số nhiều | `/api/profiles/experiences`, `/api/profiles/educations` |
 | Người dùng hiện tại là `me` | `/api/profiles/me`, `/api/applications/me` |
 | Định danh trên đường dẫn là UUID | `/api/jobs/{id}` |
-| Hành động thay đổi trạng thái không phải CRUD dùng `POST` vào tài nguyên con mang tên động từ, **mỗi hành động một endpoint** | `POST /api/admin/jobs/{id}/approve`, `POST /api/admin/jobs/{id}/reject` |
-| Lọc danh sách dùng query parameter, không thêm đoạn đường dẫn | `GET /api/admin/jobs?status=Pending`, không dùng `/api/admin/jobs/pending` |
+| Hành động thay đổi trạng thái không phải CRUD dùng `POST` vào tài nguyên con mang tên động từ, **mỗi hành động một endpoint** | `POST /api/admin/jobs/{id}/takedown`, `POST /api/admin/jobs/{id}/restore` |
+| Lọc danh sách dùng query parameter, không thêm đoạn đường dẫn | `GET /api/admin/jobs?status=Deleted`, không dùng `/api/admin/jobs/deleted` |
 
-Không bao giờ mã hoá quyết định vào body của một hành động mang tên khác (ví dụ `POST /approve` với `{ "approved": false }`). Mỗi hành động một endpoint giúp nhìn rõ tác động trong log, trong policy của gateway và trong code gọi nó.
+Không bao giờ mã hoá quyết định vào body của một hành động mang tên khác (ví dụ `POST /takedown` với `{ "takenDown": false }`). Mỗi hành động một endpoint giúp nhìn rõ tác động trong log, trong policy của gateway và trong code gọi nó.
 
 ## 3. Tên field JSON
 
@@ -99,11 +99,13 @@ Enum được truyền dưới dạng **chuỗi PascalCase** đúng như bảng 
 |:-----|:----------------|:-------------------------|
 | `EmploymentType` | `FullTime`, `PartTime`, `Contract`, `Internship` | Toàn thời gian, Bán thời gian, Hợp đồng, Thực tập |
 | `ExperienceLevel` | `Entry`, `Mid`, `Senior`, `Lead` | Mới vào nghề, Trung cấp, Senior, Lead |
-| `JobStatus` | `Pending`, `Active`, `Closed`, `Rejected`, `Deleted` | Chờ duyệt, Đang tuyển, Đã đóng, Bị từ chối, Đã xoá |
+| `JobStatus` | `Active`, `Closed`, `Deleted` | Đang tuyển, Đã đóng, Đã xoá |
 | `ApplicationStatus` | `Pending`, `Reviewed`, `Shortlisted`, `Accepted`, `Rejected` | Chờ xem, Đã xem, Vào vòng sau, Nhận việc, Không đậu |
 | `Role` | `User`, `Recruiter`, `Admin` | Ứng viên, Nhà tuyển dụng, Quản trị viên |
 
 Endpoint công khai không bao giờ trả về `Deleted`.
+
+`Pending` và `Rejected` là giá trị `JobStatus` cũ từ luồng phê duyệt của quản trị viên đã bị gỡ. Job-svc không còn phát ra các giá trị này, và migration `ReplaceApprovalWithModeration` chuyển các dòng đã lưu (`Pending` → `Active`, `Rejected` → `Closed`); thống kê nội bộ và chi tiết quản trị vẫn có thể hiển thị một dòng chưa được chuyển.
 
 **Thêm một giá trị:** thêm vào service sở hữu trước (job-svc cho enum của tin tuyển dụng, app-svc cho trạng thái ứng tuyển), sau đó cập nhật bảng này, cuối cùng mới tới client. Client không bao giờ được đưa ra giá trị lọc mà service sở hữu không lưu được.
 
@@ -153,7 +155,6 @@ Những phần triển khai **chưa** theo tài liệu này. Client xử lý t�
 
 | # | Ở đâu | Điểm lệch | Cách sửa (repo phụ trách) |
 |:--|:------|:----------|:--------------------------|
-| D1 | search-svc `GET /api/search/jobs` | Trả thẳng document Elasticsearch: snake_case (`company_name`, `salary_min`, `currency`, `created_at`), company/category dạng phẳng | search-svc: thêm `JobSearchItemDto` camelCase có `company`/`category` lồng nhau và map sang |
 | D2 | job-svc `GET /api/jobs/{id}` | `companyName`/`categoryName` dạng phẳng, không có object lồng | job-svc: thêm object `company`/`category`, giữ `categoryName` cho ai-svc |
 | D3 | app-svc `GET /api/applications/me`, `/job/{jobId}` | `page` đếm từ 1, thiếu `totalPages` | app-svc: dùng `PaginatedResponse<T>` chung, đếm từ 0 |
 | D4 | auth-svc `GET /api/admin/users` | `{ data, pagination{ page, pageSize, totalItems, totalPages } }`, đếm từ 1, tham số tìm kiếm là `search` | auth-svc: envelope §5, đếm từ 0, nhận `q` (giữ `search` làm alias deprecated) |
@@ -165,3 +166,5 @@ Những phần triển khai **chưa** theo tài liệu này. Client xử lý t�
 | D10 | Lỗi của app-svc | 401/403/409 trả `{ message }` thay vì Problem Details | app-svc (ưu tiên thấp) |
 
 **Đã đặc tả nhưng chưa triển khai** (là tính năng còn thiếu, không phải điểm lệch): `GET /api/search/skills`, `GET /api/search/locations`, facet tìm kiếm, đổi vai trò người dùng ở trang quản trị, `POST /api/admin/categories`, thông báo trong ứng dụng (`/api/notifications`, đăng ký thiết bị, trạng thái đã đọc), WebSocket `/ws/notifications`. Client phải hiển thị các tính năng này là chưa khả dụng và không được giả lập ngoài mock khi phát triển.
+
+Chat AI (`/api/ai/chat`, `/api/ai/session*`) đã được triển khai trong `ai-svc` (mẫu theo quy tắc, không LLM) nhưng **không còn client nào hiển thị** từ 16/11/2026; web và mobile không được đưa trở lại giao diện.

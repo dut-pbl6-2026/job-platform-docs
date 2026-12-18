@@ -1,6 +1,6 @@
 # Open items backlog
 
-Status as of 2026-11-15. Items are grouped by what blocks a real deployment.
+Status as of 2026-11-16. Items are grouped by what blocks a real deployment.
 
 ## A. Must decide before a real deployment
 
@@ -45,7 +45,7 @@ These need a decision or an external input. Nothing here can be finished by code
 | B14 | Recruiter id on `application.submitted` | Add the recruiter user id to the event so notif-svc can email the recruiter. |
 | B15 | Search JSON to camelCase | search-svc responses change from snake_case to camelCase, and ai-svc and web change with it. |
 | B16 | Shared release 0.4.0 | Done. `JobPlatform.SharedKernel 0.4.0` is published with CHANGELOG; it removes `JwtOptions.Secret`. |
-| B17 | Closed jobs hidden from public detail | Decided. Implement in job-svc and confirm Pending stays hidden. |
+| B17 | Closed jobs hidden from public detail | Decided. Implement in job-svc and confirm legacy Pending/Rejected rows stay hidden. |
 | B18 | Mobile and web registration flow | Done. "Check your email" screen, `/verify-email` page, resend-verification, the join-request status screen with escalate, and the invite-code field that asks for the bound email. |
 | B19 | Resend-verification endpoint | Done. Rate-limited, generic response. |
 | B20 | Refresh-token concurrency | Concurrency token on the refresh-token row so only one refresh wins. |
@@ -54,6 +54,9 @@ These need a decision or an external input. Nothing here can be finished by code
 | B23 | Web i18n migration | Done. Every user-facing string lives in `src/i18n/locales/vi.json` with English keys; code and comments are English. |
 | B24 | Web JSON handling | Remove the dual-format parsing after B15. |
 | B25 | Bootstrap admin | Done. Command implemented (auth-svc #45). Run once per environment after the first deploy. |
+| B26 | Instant job publishing replaces admin approval | Done. `POST /api/jobs` creates an `Active` job; the approve/reject endpoints and `FEATURE_ADMIN_APPROVAL` are gone. Web-admin moderation is `POST /api/admin/jobs/{id}/takedown` (required reason, max 500) and `POST /api/admin/jobs/{id}/restore`; migration `ReplaceApprovalWithModeration` converts legacy `Pending` → `Active` and `Rejected` → `Closed`. Follow-up: notif-svc still contains the disabled approval-email consumer (`NOTIF_JOB_EVENTS_ENABLED` off) that expects the removed Pending→Active transition; remove it when the notification contract is reworked. |
+| B27 | Hybrid search (VECTOR-01-03/04/05) | Done. `SearchJobsAsync` fuses BM25 and kNN candidates (min-max normalised, default keyword 40% / vector 60%, configurable via `SEARCH_HYBRID_*`), applies the same filters to both retrievers, keeps pagination and falls back to keyword when embedding/kNN fails. Recall gate: keyword matching requires every word (`minimum_should_match: 100%`) and a vector-only job is added only when the keyword side is empty and its score reaches `SEARCH_HYBRID_MIN_VECTOR_SCORE` (0.72); without it every query returned the whole index. Raw `GET /api/search/jobs/semantic` remains for evaluation. |
+| B28 | AI assistant hidden | Done. Web dock, `/chat` page and all links, plus the mobile AI Copilot screen/route, were removed on 2026-11-16 (owner decision). ai-svc chat endpoints and tests remain but no client calls them; the SRS records the status. |
 
 ## C. Not started, lower priority
 
@@ -62,7 +65,7 @@ These need a decision or an external input. Nothing here can be finished by code
 | C1 | Profile-svc leftovers: avatar URL scheme check, non-root Dockerfile, 404/403 existence check, committed dev connection string. |
 | C2 | job-svc and gateway test layers (contract, unit, integration). |
 | C3 | Translate the 17 Vietnamese Markdown files in docs to English. |
-| C4 | k6 login threshold: change from 800 ms to 1000 ms (PERF-01a). |
+| C4 | k6 login threshold: change from 800 ms to 1000 ms (PERF-01a). Done (PR #17 and k6 test report updated). |
 | C5 | Mobile release signing: release builds must fail without a real keystore. Verify the Gradle guard on a machine with network access. |
 | C6 | Mobile candidate and registration copy: decide Vietnamese or English for the new strings (Vietnamese chosen; implement). |
 | C7 | Crawler: remaining Medium items after the external-event change. |

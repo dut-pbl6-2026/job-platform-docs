@@ -48,6 +48,11 @@ flowchart LR
 
 The AI Job Copilot is a conversational assistant that helps job seekers with career-related queries. Using Retrieval-Augmented Generation (RAG), it provides context-aware responses based on job data, company information, and general career advice. This feature demonstrates modern AI integration and provides significant user value.
 
+**Implementation status (2026-11-16):** the chat endpoints (`POST /api/ai/chat`, `/api/ai/session*`)
+exist in `ai-svc` and answer from templates with rule-based intent detection plus semantic job hits;
+there is no LLM/RAG. The web and mobile clients no longer surface the assistant (owner decision), so
+nothing in the product calls these endpoints.
+
 #### 5.2.2 Functional Requirements
 
 | ID | Requirement | Acceptance Criteria |
@@ -113,14 +118,14 @@ flowchart TB
 
 #### 5.3.1 Description
 
-Smart Resume Scoring automatically evaluates a candidate's CV against job requirements and provides a match score with improvement suggestions. It helps job seekers understand their fit for a position and identify areas for improvement.
+Smart Resume Scoring automatically evaluates a candidate's CV against job requirements and provides a match score with improvement suggestions. It helps recruiters triage applications and identify skill gaps. A match score is recruiter/admin-only: candidates cannot request one and never see the stored per-application score.
 
 #### 5.3.2 Functional Requirements
 
 | ID | Requirement | Acceptance Criteria |
 |:---|:------------|:-------------------|
 | SCORE-01-01 | The system shall parse uploaded CVs to extract text content | - Parse PDF and DOCX files<br>- Extract sections: personal info, skills, experience, education<br>- Handle multiple formats and layouts |
-| SCORE-01-02 | The system shall calculate a match score against a job | - Score calculation endpoint: `POST /api/ai/score-resume`<br>- Score based on: skills match, experience match, education match<br>- Score range: 0-100 |
+| SCORE-01-02 | The system shall calculate a match score against a job | - Score calculation endpoint: `POST /api/ai/score-resume`<br>- Score based on: skills match, experience match, education match<br>- Score range: 0-100<br>- Callers: app-svc's scoring token, or a user with role `Recruiter` or `Admin`; a candidate (role `User`) gets `403 forbidden` |
 | SCORE-01-03 | The system shall identify matching skills | - Extract skills from both CV and job description<br>- Identify matching, missing, and extra skills<br>- Categorise skills by importance (required vs nice-to-have) |
 | SCORE-01-04 | The system shall generate improvement suggestions | - Suggestions based on missing skills<br>- Recommendations for CV improvement<br>- Specific, actionable advice |
 | SCORE-01-05 | The system shall cache scoring results | - Results cached for 24 hours<br>- Cache key: `cv_hash + job_id`<br>- Cached results returned for repeated requests |
@@ -130,7 +135,7 @@ Smart Resume Scoring automatically evaluates a candidate's CV against job requir
 
 | Endpoint | Method | Request Body | Response | Validation Rules |
 |:---------|:-------|:-------------|:---------|:-----------------|
-| `/api/ai/score-resume` | POST | FormData: `cv_file`, `job_id` | `{ score, skills, suggestions }` | User authenticated; job exists; file size <= 5MB |
+| `/api/ai/score-resume` | POST | FormData: `cv_file`, `job_id` | `{ score, skills, suggestions }` | Authenticated as app-svc's scoring token or a user with role `Recruiter`/`Admin`; candidate `403 forbidden`; job exists; file size <= 5MB |
 | `/api/ai/score-resume/{scoreId}` | GET | - | `{ score, skills, suggestions }` | User owns score |
 | `/api/ai/score-resume/{scoreId}` | DELETE | - | `{ message }` | User owns score |
 
@@ -380,6 +385,20 @@ Multi-language support enables users to interact with the platform in their pref
 
 Vector Search extends Elasticsearch with semantic search capabilities. Instead of relying solely on keyword matching, it uses embeddings to find jobs with similar meaning, even if exact keywords don't match. This provides a more intelligent search experience.
 
+**Implementation status (2026-11-16):** VECTOR-01-03/04/05 are implemented in `search-svc`
+(`SearchJobsAsync`). BM25 and kNN candidates are min-max normalised (their raw scores are not
+comparable) and fused with configurable weights, default keyword 40% / vector 60%. The same filters
+are applied to both retrievers as pre-filters, so a filtered page is never short; an explicit
+`sortBy` other than `relevance` keeps the requested order. Any embedding or kNN failure falls back
+to keyword search and logs a warning. Embeddings are generated locally by the ONNX model in
+`ai-svc` (no OpenAI/Gemini call, per project constraint). Pagination stays `page/size` over the
+fused list, with the candidate pool capped (default 600). Keyword matching requires every word
+(`minimum_should_match: 100%`), and a vector-only job is added only when the keyword side found
+nothing and its score clears `SEARCH_HYBRID_MIN_VECTOR_SCORE` (default 0.72): without that gate every
+query returned the whole index, because the local model scores an unrelated job only ~0.1 below a
+real match. The raw `GET /api/search/jobs/semantic` endpoint remains for evaluation and is restricted to admins at the gateway; the product UI
+ranks through the hybrid path and needs no change.
+
 #### 5.8.2 Functional Requirements
 
 | ID | Requirement | Acceptance Criteria |
@@ -599,7 +618,7 @@ Dark Mode provides a dark-themed user interface option, reducing eye strain in l
 | Recommended Selection | Justification |
 |:----------------------|:--------------|
 | **AI Job Copilot** | Highest WOW factor, demonstrates modern AI integration, provides real user value |
-| **Smart Resume Scoring** | Complements AI Copilot, practical value for job seekers, showcases NLP capabilities |
+| **Smart Resume Scoring** | Complements AI Copilot, practical value for recruiters, showcases NLP capabilities |
 
 **Alternative Selections:**
 
