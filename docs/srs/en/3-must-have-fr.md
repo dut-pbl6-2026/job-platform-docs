@@ -340,7 +340,7 @@ The API Gateway acts as the single entry point for all client requests. It handl
 | `GET /api/companies/mine` | Job Service | Yes, Recruiter role (gateway #51, exact route before the anonymous companies catch-all) |
 | `/api/companies/me/join-request`, `/api/companies/me/join-request/escalate` | Job Service | Yes |
 | `POST /api/companies`, `PUT /api/companies/{id}`, `POST /api/companies/{id}/invite-codes`, `/api/companies/{id}/join-requests*` | Job Service | Yes, Recruiter role (ownership check in the service) |
-| `/api/health` | Gateway (aggregated) | No |
+| `/api/health` | Gateway (aggregated) | Yes (`Admin`); `GET /health` returns only the overall status, anonymously |
 
 This table is the coarse routing view. The per-route policies in §8.8.2.1 (Gateway Route Policies) are authoritative and more specific: public reads under `/api/jobs/*`, `/api/search/*`, `/api/companies/*`, `GET /api/profiles/{userId}` and `/api/applications/status-flow` are anonymous, while the mutating routes under the same prefixes need a token, and a role where the table above says so. Routes without a policy are anonymous; a request to a protected route with no token returns `401` and with the wrong role returns `403`.
 

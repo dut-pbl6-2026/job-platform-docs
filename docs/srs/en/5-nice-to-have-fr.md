@@ -389,7 +389,7 @@ fused list, with the candidate pool capped (default 600). Keyword matching requi
 (`minimum_should_match: 100%`), and a vector-only job is added only when the keyword side found
 nothing and its score clears `SEARCH_HYBRID_MIN_VECTOR_SCORE` (default 0.72): without that gate every
 query returned the whole index, because the local model scores an unrelated job only ~0.1 below a
-real match. The raw `GET /api/search/jobs/semantic` endpoint remains for evaluation; the product UI
+real match. The raw `GET /api/search/jobs/semantic` endpoint remains for evaluation and is restricted to admins at the gateway; the product UI
 ranks through the hybrid path and needs no change.
 
 #### 5.8.2 Functional Requirements

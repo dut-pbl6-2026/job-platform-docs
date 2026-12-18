@@ -638,8 +638,8 @@ The gateway applies an authorisation policy per YARP route. Policies `Admin`, `R
 
 | Policy | Routes |
 |:-------|:-------|
-| Anonymous | `/api/auth/*`, public reads under `/api/jobs/*`, `/api/categories/*`, `/api/companies/*` (except `GET /api/companies/mine`), `/api/search/*`, `/api/applications/status-flow`, `GET /api/profiles/{userId}` (public profile), health routes |
-| `Admin` | `/api/admin/users/*`, `/api/admin/stats`, `/api/admin/jobs/*` |
+| Anonymous | `/api/auth/*`, public reads under `/api/jobs/*`, `/api/categories/*`, `/api/companies/*` (except `GET /api/companies/mine`), `/api/search/*` (except `GET /api/search/jobs/semantic`), `/api/applications/status-flow`, `GET /api/profiles/{userId}` (public profile), `GET /health` (gateway overall status), `/health/ready` |
+| `Admin` | `/api/admin/users/*`, `/api/admin/stats`, `/api/admin/jobs/*`, `GET /api/health` (per-service status), `GET /api/search/jobs/semantic` (raw kNN, evaluation only) |
 | `Recruiter` | `POST /api/jobs`, `GET /api/jobs/recruiter`, `PUT`/`DELETE /api/jobs/{id}`, `GET /api/companies/mine`, `POST /api/companies/{id}/invite-codes`, `GET /api/companies/{id}/join-requests`, `POST /api/companies/{id}/join-requests/{requestId}/approve` and `/reject`, `PUT /api/companies/{id}` |
 | `User` | `POST /api/applications`, `GET /api/applications/me` |
 | `Authenticated` | other `/api/applications/*` (by job, status update, CV download), other `/api/profiles/*`, `/api/notifications/*`, `/api/companies/me/join-request*` (requester's own join request) |

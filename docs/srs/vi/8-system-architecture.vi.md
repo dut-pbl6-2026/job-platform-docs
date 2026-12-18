@@ -638,8 +638,8 @@ Gateway áp dụng một chính sách phân quyền cho từng route YARP. Các 
 
 | Chính sách | Route |
 |:-----------|:------|
-| Anonymous | `/api/auth/*`, các thao tác đọc công khai dưới `/api/jobs/*`, `/api/categories/*`, `/api/companies/*` (trừ `GET /api/companies/mine`), `/api/search/*`, `/api/applications/status-flow`, `GET /api/profiles/{userId}` (hồ sơ công khai), route health |
-| `Admin` | `/api/admin/users/*`, `/api/admin/stats`, `/api/admin/jobs/*` |
+| Anonymous | `/api/auth/*`, các thao tác đọc công khai dưới `/api/jobs/*`, `/api/categories/*`, `/api/companies/*` (trừ `GET /api/companies/mine`), `/api/search/*` (trừ `GET /api/search/jobs/semantic`), `/api/applications/status-flow`, `GET /api/profiles/{userId}` (hồ sơ công khai), `GET /health` (trạng thái tổng của gateway), `/health/ready` |
+| `Admin` | `/api/admin/users/*`, `/api/admin/stats`, `/api/admin/jobs/*`, `GET /api/health` (trạng thái từng service), `GET /api/search/jobs/semantic` (kNN thô, chỉ để đánh giá) |
 | `Recruiter` | `POST /api/jobs`, `GET /api/jobs/recruiter`, `PUT`/`DELETE /api/jobs/{id}`, `GET /api/companies/mine`, `POST /api/companies/{id}/invite-codes`, `GET /api/companies/{id}/join-requests`, `POST /api/companies/{id}/join-requests/{requestId}/approve` và `/reject`, `PUT /api/companies/{id}` |
 | `User` | `POST /api/applications`, `GET /api/applications/me` |
 | `Authenticated` | các `/api/applications/*` khác (theo job, cập nhật trạng thái, tải CV), các `/api/profiles/*` khác, `/api/notifications/*`, `/api/companies/me/join-request*` (yêu cầu gia nhập của chính người gửi) |

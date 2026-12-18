@@ -290,7 +290,7 @@ The Admin Panel provides administrative interfaces for managing users, jobs, and
 | `/api/admin/jobs/{id}/restore` | POST | - | `{ message, jobId }` | Admin role required; only a job taken down by moderation (`409` otherwise); sets `Active` and clears the moderation audit |
 | `/api/admin/categories` | POST | `{ name, description }` | `{ id, message }` | Admin role required |
 | `/api/admin/stats` | GET | - | AdminStatsDTO `{ users, jobs, applications }` | Admin role required; daily/weekly/monthly trends not implemented yet |
-| `/api/health` | GET | - | `{ status, services: [ { name, status, latencyMs } ] }` | Served by the gateway (aggregated upstream health) |
+| `/api/health` | GET | - | `{ status, services: [ { name, status, latencyMs } ] }` | Served by the gateway (aggregated upstream health, cached 5 s); Admin role required; upstream addresses are never returned |
 
 Names, pagination and enum values follow the [API conventions](../../api-conventions.md). Current deviations of the implementation (1-based pages, `search` instead of `q` on `/api/admin/users`) are tracked there in §10.
 

@@ -290,7 +290,7 @@ Bảng quản trị cung cấp giao diện quản trị để quản lý ngườ
 | `/api/admin/jobs/{id}/restore` | POST | - | `{ message, jobId }` | Yêu cầu vai trò Quản trị viên; chỉ tin bị kiểm duyệt gỡ (`409` nếu không); đặt `Active` và xóa thông tin kiểm duyệt |
 | `/api/admin/categories` | POST | `{ name, description }` | `{ id, message }` | Yêu cầu vai trò Quản trị viên |
 | `/api/admin/stats` | GET | - | AdminStatsDTO `{ users, jobs, applications }` | Yêu cầu vai trò Quản trị viên; xu hướng ngày/tuần/tháng chưa triển khai |
-| `/api/health` | GET | - | `{ status, services: [ { name, status, latencyMs } ] }` | Do gateway phục vụ (tổng hợp sức khỏe các service) |
+| `/api/health` | GET | - | `{ status, services: [ { name, status, latencyMs } ] }` | Do gateway phục vụ (tổng hợp sức khỏe các service, cache 5 giây); yêu cầu vai trò Admin; không trả địa chỉ upstream |
 
 Tên, phân trang và giá trị enum tuân theo [Quy ước API](../../api-conventions.vi.md). Các điểm lệch hiện tại của phần triển khai (phân trang đếm từ 1, `search` thay cho `q` ở `/api/admin/users`) được theo dõi tại §10 của tài liệu đó.
 
