@@ -211,7 +211,7 @@ Hệ thống hoạt động trong môi trường cloud-native sử dụng contai
 
 | Thành phần | Thông số kỹ thuật | Nhà cung cấp |
 |:-----------|:------------------|:-------------|
-| **Hosting** | MỘT VM Linux (ví dụ Standard_B2ms, 8 GB) chạy `docker-compose.prod.yml`; bật khi cần, deallocate sau khi kiểm thử | Microsoft Azure (tín dụng Azure for Students) |
+| **Hosting** | MỘT VM Linux (ví dụ Standard_B2s_v2, 8 GB) chạy `docker-compose.prod.yml`; bật khi cần, deallocate sau khi kiểm thử | Microsoft Azure (tín dụng Azure for Students) |
 | **Cơ sở dữ liệu** | PostgreSQL (tự lưu trữ trong compose) | VM Azure |
 | **Cache** | Redis (tự lưu trữ trong compose) | VM Azure |
 | **Tìm kiếm** | Elasticsearch (tự lưu trữ trong compose) | VM Azure |

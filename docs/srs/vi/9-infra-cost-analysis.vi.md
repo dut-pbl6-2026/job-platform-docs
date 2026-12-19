@@ -14,7 +14,7 @@
 
 ### 9.1 Tổng quan
 
-Phần này ghi lại chiến lược hạ tầng và phân tích chi phí cho Nền tảng Việc làm Việt Nam. **Đích triển khai là Microsoft Azure** (một nhà cung cấp hosting trước đó đã bị loại bỏ để chuyển sang Azure, và sản phẩm chưa từng chạy production; PBL6-51 và PBL6-83, PR #18 của `job-platform-infra`): MỘT máy ảo Linux (ví dụ `Standard_B2ms`, 2 vCPU / 8 GB) chạy toàn bộ `docker-compose.prod.yml` từ image GHCR. VM chỉ được bật khi kiểm thử và giải phóng (deallocate) sau đó, nên được chi trả bằng **tín dụng Azure for Students** (3 tài khoản x $100, không gộp chung) thay vì gói miễn phí vĩnh viễn. Do đó chi phí *không phải đúng $0*: đây là một khoản nhỏ được chi trả bằng tín dụng (xem 9.3 và 9.4) và **không phát sinh chi phí tự bỏ ra** trong 16 tuần của dự án. Mọi con số đô la dưới đây chỉ là ước tính gần đúng và cần được kiểm tra lại bằng Azure pricing calculator.
+Phần này ghi lại chiến lược hạ tầng và phân tích chi phí cho Nền tảng Việc làm Việt Nam. **Đích triển khai là Microsoft Azure** (một nhà cung cấp hosting trước đó đã bị loại bỏ để chuyển sang Azure, và sản phẩm chưa từng chạy production; PBL6-51 và PBL6-83, PR #18 của `job-platform-infra`): MỘT máy ảo Linux (ví dụ `Standard_B2s_v2`, 2 vCPU / 8 GB) chạy toàn bộ `docker-compose.prod.yml` từ image GHCR. VM chỉ được bật khi kiểm thử và giải phóng (deallocate) sau đó, nên được chi trả bằng **tín dụng Azure for Students** (3 tài khoản x $100, không gộp chung) thay vì gói miễn phí vĩnh viễn. Do đó chi phí *không phải đúng $0*: đây là một khoản nhỏ được chi trả bằng tín dụng (xem 9.3 và 9.4) và **không phát sinh chi phí tự bỏ ra** trong 16 tuần của dự án. Mọi con số đô la dưới đây chỉ là ước tính gần đúng và cần được kiểm tra lại bằng Azure pricing calculator.
 
 Stack compose tự lưu trữ PostgreSQL, Redis, Elasticsearch và Kafka trên VM cho môi trường kiểm thử. Các gói miễn phí được quản lý (Supabase, Upstash, Bonsai, Confluent, Cloudflare R2, Grafana Cloud, ...) vẫn được ghi ở 9.3 và 9.8 như phương án thay thế và cho các dịch vụ nằm ngoài stack compose.
 
@@ -77,14 +77,14 @@ Bảng sau đây ghi lại tất cả các thành phần hạ tầng cần thi�
 
 ### 9.3 Phân tích chi phí chi tiết
 
-Bảng sau đây cung cấp phân tích chi phí cho các thành phần hạ tầng trong 16 tuần của dự án. Các con số Azure chỉ là **ước tính gần đúng** (Standard_B2ms, giả định khu vực Southeast Asia; kiểm tra lại bằng Azure pricing calculator). Các dòng đánh dấu *thay thế* không được dùng bởi môi trường kiểm thử dựa trên compose.
+Bảng sau đây cung cấp phân tích chi phí cho các thành phần hạ tầng trong 16 tuần của dự án. Các con số Azure chỉ là **ước tính gần đúng** (Standard_B2s_v2, giả định khu vực Southeast Asia; kiểm tra lại bằng Azure pricing calculator). Các dòng đánh dấu *thay thế* không được dùng bởi môi trường kiểm thử dựa trên compose.
 
 | Danh mục thành phần | Nhà cung cấp dịch vụ | Gói / Giá ước tính | Thời hạn hiệu lực | Chi phí 16 tuần |
 |:--------------------|:---------------------|:-------------------|:------------------|:----------------|
-| **Tính toán (VM)** | Microsoft Azure (Azure for Students) | `Standard_B2ms` (2 vCPU, 8 GB), ~$0,09/giờ khi chạy; chạy toàn bộ stack compose | 3 tài khoản x $100 tín dụng (không gộp chung); chi trả bằng tín dụng | ~$9 cho mỗi 100 giờ chạy (tín dụng) |
+| **Tính toán (VM)** | Microsoft Azure (Azure for Students) | `Standard_B2s_v2` (2 vCPU, 8 GB), ~$0,09/giờ khi chạy; chạy toàn bộ stack compose | 3 tài khoản x $100 tín dụng (không gộp chung); chi trả bằng tín dụng | ~$9 cho mỗi 100 giờ chạy (tín dụng) |
 | **Đĩa VM** | Microsoft Azure (Azure for Students) | StandardSSD 64 GB, ~$5-8/tháng; vẫn tính phí khi VM đã deallocate | Cùng tín dụng | ~$20-30 (tín dụng) |
 | **IP công khai** | Microsoft Azure (Azure for Students) | IP công khai SKU Standard là tĩnh, ~$3,6/tháng; vẫn tính phí kể cả khi VM đã deallocate | Cùng tín dụng | ~$13 (tín dụng) |
-| **Tự động tắt** | Azure `az vm auto-shutdown` | Lưới an toàn hằng đêm (mặc định 22:00 giờ Việt Nam) | Miễn phí | $0 |
+| **Tự động tắt** | Azure `az vm auto-shutdown` | Lưới an toàn tùy chọn, mặc định tắt (`stack.sh up --hours N`) | Miễn phí | $0 |
 | **Tính toán (VM)** | Google Cloud Platform | f1-micro: 0.2 vCPU, 0.6 GB RAM, 30 GB HDD (thay thế) | Always Free (trong giới hạn) | $0 |
 | **Cơ sở dữ liệu được quản lý** | Supabase | PostgreSQL: 500 MB lưu trữ (thay thế cho Postgres tự lưu trữ) | Always Free (trong giới hạn) | $0 |
 | **Cơ sở dữ liệu được quản lý** | Neon | PostgreSQL: 1 GB lưu trữ, nhánh (thay thế) | Always Free (trong giới hạn) | $0 |
@@ -133,7 +133,7 @@ Các chiến lược sau giữ hạ tầng nằm trong tín dụng Azure for Stu
 
 | Chiến lược | Mô tả | Triển khai |
 |:-----------|:------|:-----------|
-| **Một VM theo nhu cầu** | Một VM Azure chạy toàn bộ stack compose; chỉ bật khi kiểm thử, deallocate sau đó (deallocate = chỉ tốn chi phí đĩa + IP tĩnh) | `scripts/deploy.sh azure up` / `azure down`; `az vm auto-shutdown` hằng đêm làm lưới an toàn |
+| **Một VM theo nhu cầu** | Một VM Azure chạy toàn bộ stack compose; chỉ bật khi kiểm thử, deallocate sau đó (deallocate = chỉ tốn chi phí đĩa + IP tĩnh) | `scripts/stack.sh up` / `down`; tự động tắt tùy chọn `up --hours N` |
 | **Luân phiên tín dụng sinh viên** | Dùng tín dụng Azure for Students (3 tài khoản x $100, không gộp chung); chuyển sang subscription tiếp theo khi sắp hết | `AZURE_SUBSCRIPTION_ID` + chạy lại `scripts/azure-provision.sh` |
 | **Tận dụng Gói miễn phí** | Dùng gói Always Free cho các dịch vụ ngoài stack compose | Cloudflare R2, GHCR, GitHub Actions, Grafana Cloud (Supabase, Upstash, Bonsai giữ làm phương án thay thế) |
 | **Tránh chi phí Egress** | Sử dụng dịch vụ có chuyển dữ liệu miễn phí | Cloudflare R2 cung cấp egress miễn phí |
@@ -148,7 +148,7 @@ Các chiến lược sau giữ hạ tầng nằm trong tín dụng Azure for Stu
 
 #### 9.6.1 Kiến trúc Kiểm thử / Demo (VM Azure)
 
-Tất cả dịch vụ chạy trên một VM Linux Azure qua `docker-compose.prod.yml` (project `job-platform-prod`, mạng nội bộ, chỉ gateway và web được publish). Dịch vụ AI không nằm trong stack compose.
+Tất cả dịch vụ chạy trên một VM Linux Azure qua `docker-compose.prod.yml` (project `job-platform-prod`, mạng nội bộ, chỉ Caddy được publish trên 80/443; Caddy đứng trước gateway và web).
 
 ```mermaid
 flowchart TB
@@ -157,8 +157,9 @@ flowchart TB
     end
 
     subgraph Azure["Microsoft Azure (tín dụng Azure for Students)"]
-        subgraph VM["1 VM Linux (ví dụ Standard_B2ms, 8 GB) - docker-compose.prod.yml"]
-            Web["Web (:80)"]
+        subgraph VM["1 VM Linux (ví dụ Standard_B2s_v2, 8 GB) - docker-compose.prod.yml"]
+            Caddy["Caddy (:80/:443)"]
+            Web["Web"]
             Gateway["API Gateway (:5000)"]
             Auth["Dịch vụ Xác thực"]
             Job["Dịch vụ Việc làm"]
@@ -166,6 +167,7 @@ flowchart TB
             App["Dịch vụ Ứng tuyển"]
             Profile["Dịch vụ Hồ sơ"]
             Notif["Dịch vụ Thông báo"]
+            AI["Dịch vụ AI (:6000)"]
 
             subgraph Data["Dịch vụ dữ liệu tự lưu trữ (không mở cổng ra host)"]
                 PG[("PostgreSQL<br/>DB theo dịch vụ")]
@@ -178,14 +180,16 @@ flowchart TB
 
     GHCR["Image GHCR"] -->|kéo| VM
 
-    User --> Web
-    User --> Gateway
+    User --> Caddy
+    Caddy --> Web
+    Caddy --> Gateway
     Gateway --> Auth
     Gateway --> Job
     Gateway --> Search
     Gateway --> App
     Gateway --> Profile
     Gateway --> Notif
+    Gateway --> AI
 
     Auth --> PG
     Job --> PG
@@ -243,13 +247,13 @@ flowchart TB
 | 1 | Xây dựng tất cả dịch vụ và ứng dụng | CI/CD (GitHub Actions) | Tất cả bản xây dựng thành công |
 | 2 | Chạy tất cả kiểm thử tự động (phân tích SonarCloud tùy chọn) | CI/CD (GitHub Actions) | Tất cả kiểm thử thành công |
 | 3 | Đóng gói hình ảnh Docker và đẩy lên GHCR | CI/CD (GitHub Actions) | Hình ảnh được đẩy thành công |
-| 4 | Bật VM và triển khai: `scripts/deploy.sh azure up` (bật VM, đồng bộ compose và env, kéo image, `up -d --wait`) | TM1 | Các container khỏe |
+| 4 | Bật VM và triển khai: `scripts/stack.sh up` (bật VM, ghim image, đồng bộ compose và env, kéo image, `up -d --wait`) | TM1 | Các container khỏe |
 | 5 | Chạy kiểm thử khói (`/health` qua gateway, `/health/ready` từng dịch vụ) | Tất cả | Các điểm cuối chính phản hồi |
 | 6 | Mời người dùng kiểm thử | Tất cả | Người dùng truy cập được môi trường |
 | 7 | Thu thập và xử lý phản hồi | Tất cả | Các vấn đề được giải quyết |
-| 8 | Deallocate: `scripts/deploy.sh azure down` | TM1 | VM đã deallocate (chỉ tốn chi phí đĩa + IP tĩnh) |
+| 8 | Deallocate: `scripts/stack.sh down` | TM1 | VM đã deallocate (chỉ tốn chi phí đĩa + IP tĩnh) |
 
-VM được tạo một lần bằng Terraform (`terraform/`, xem 9.7.4; `scripts/azure-provision.sh` vẫn còn làm phương án dự phòng). Các bước trên cũng có thể chạy từ workflow thủ công `deploy-azure.yml`. Cả hai script đều hỗ trợ `--dry-run`.
+VM được tạo một lần bằng Terraform (`terraform/`, xem 9.7.4; `scripts/azure-provision.sh` vẫn còn làm phương án dự phòng). Cả hai script đều hỗ trợ `--dry-run`.
 
 #### 9.7.2 Rollback và quản lý tín dụng
 
@@ -257,13 +261,13 @@ VM được tạo một lần bằng Terraform (`terraform/`, xem 9.7.4; `script
 |:-----|:----------|:---------------|:---------|
 | 1 | Rollback về tag image trước đó: `scripts/deploy.sh --tag <previous-sha> azure rollback` | TM1 | Phiên bản trước hoạt động tốt |
 | 2 | Không bao giờ xóa volume (`docker compose down -v`) | TM1 | Dữ liệu được giữ qua các phiên |
-| 3 | Luôn deallocate sau khi kiểm thử; kiểm tra `azure status` | TM1 | VM không chạy nhàn rỗi |
+| 3 | Luôn deallocate sau khi kiểm thử; kiểm tra `scripts/stack.sh status` | TM1 | VM không chạy nhàn rỗi |
 | 4 | Khi tín dụng sắp hết, chuyển sang subscription sinh viên tiếp theo và provision lại | TM1 | VM mới chạy; dữ liệu được seed lại |
 | 5 | Cập nhật tài liệu | Tất cả | Tài liệu phản ánh môi trường |
 
 #### 9.7.3 Đường ống triển khai
 
-Không có triển khai tự động: CI chỉ build, test và đẩy image lên GHCR; mọi lần deploy (`deploy-azure.yml`) và mọi `terraform apply` đều là `workflow_dispatch` thủ công trong environment `production`. Sơ đồ thể hiện luồng thủ công.
+Không có triển khai tự động: CI chỉ build, test và đẩy image lên GHCR; mọi lần deploy (`scripts/stack.sh`) và mọi `terraform apply` đều được chạy thủ công. Sơ đồ thể hiện luồng thủ công.
 
 ```mermaid
 flowchart LR
@@ -277,22 +281,16 @@ flowchart LR
     Test -->|Sự cố| Rollback["azure rollback --tag"]
 ```
 
-> **Tình trạng xuất bản image (PBL6-84):** cả 8 repo triển khai được (`auth-svc`, `gateway`, `job-svc`, `search-svc`, `app-svc`, `profile-svc`, `notif-svc`, `web`) sẽ đẩy `ghcr.io/dut-pbl6-2026/job-platform-<repo>` (tag: SHA commit đầy đủ và `latest`) khi các PR đang chờ được merge: `search-svc` #14, `app-svc` #8, `profile-svc` #7 và `notif-svc` #7 (mỗi PR nay gộp health/logging, SonarCloud tùy chọn và `publish-image.yml`) và `web` #23 thêm `publish-image.yml` (`auth-svc`, `gateway`, `job-svc` đã đẩy image). `mobile` #16 gỡ URL hosting cũ khỏi ứng dụng di động. Package GHCR mặc định là private: hãy đặt public, hoặc cấu hình `GHCR_USER` / `GHCR_TOKEN` (PAT có `read:packages`) cho VM khi pull. Image `web` nhúng `VITE_API_BASE_URL` lúc build từ biến repository, nên cần đặt biến này thành URL gateway công khai trước lần publish đầu tiên.
-
 #### 9.7.4 Hạ tầng dưới dạng mã và CD thủ công (PBL6-83)
 
-PR #18 của `job-platform-infra` (đang mở tại thời điểm viết; đã gộp cả compose production và script triển khai của PBL6-51) thay script provision thủ công bằng Terraform và thêm các workflow GitHub Actions kích hoạt thủ công:
+`job-platform-infra` giữ VM, mạng và lịch tắt tùy chọn dưới dạng Terraform, với các script triển khai cục bộ và không có workflow CI/CD:
 
 | Hạng mục | Mô tả |
 |:---------|:------|
-| `terraform/` (`azurerm ~> 4`, ghim phiên bản) | Resource group, VNet/subnet, NSG (SSH giới hạn theo `admin_cidr`; 80, 443 và cổng gateway tùy chọn), IP công khai tĩnh SKU Standard kèm DNS label, NIC, VM Ubuntu 24.04 (`Standard_B2ms`, StandardSSD 64 GB, cloud-init cài Docker + compose plugin) và lịch tắt VM (mặc định 15:00 UTC = 22:00 giờ Việt Nam) |
+| `terraform/` (`azurerm ~> 4`, ghim phiên bản) | Resource group, VNet/subnet, NSG (SSH giới hạn theo `admin_cidr`; 80, 443 và cổng gateway tùy chọn), IP công khai tĩnh SKU Standard kèm DNS label, NIC, VM Ubuntu 24.04 (`Standard_B2s_v2`, StandardSSD 64 GB, cloud-init cài Docker + compose plugin) và lịch tắt VM tùy chọn (mặc định tắt; 15:00 UTC = 22:00 giờ Việt Nam khi bật) |
 | Một workspace cho mỗi subscription | `envs/sub1\|sub2\|sub3.tfvars`, mỗi subscription một workspace/state Terraform; backend `azurerm` từ xa tùy chọn; tfstate và tfvars không được commit. Chuyển sang subscription sinh viên tiếp theo = workspace mới + `apply` |
-| `terraform.yml` | PR chạm `terraform/**` chạy `fmt` + `validate`; `plan` chỉ chạy khi đã cấu hình OIDC và remote state (nếu không thì bỏ qua); `workflow_dispatch` thủ công `plan` hoặc `apply`, trong đó **apply chạy trong environment `production`** (cần reviewer duyệt) |
-| `deploy-azure.yml` | `workflow_dispatch` thủ công với action `up`, `down`, `status` hoặc `rollback`, `image_tag` và `auto_deallocate_after_hours` (0-23); chạy `scripts/deploy.sh`; smoke test `/health` và `/health/ready` (chỉ bắt buộc readiness khi `REQUIRE_HEALTH_READY=true`); có khóa concurrency |
-| Xác thực | Azure OIDC (`azure/login`) khi có các secret `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID`; nếu không thì dùng phương án chỉ SSH (`AZURE_VM_HOST`, `AZURE_SSH_PRIVATE_KEY`, `PROD_ENV_FILE`) chỉ hỗ trợ `up` và `rollback` (không điều khiển nguồn VM) |
-| Tự động deallocate | Không dùng job sleep: `auto_deallocate_after_hours=N` (chế độ OIDC) đặt lại auto-shutdown gốc của Azure thành bây giờ + N giờ; lịch tắt 22:00 giờ Việt Nam hằng đêm từ Terraform vẫn là lưới an toàn |
 
-`scripts/azure-provision.sh` chỉ được giữ làm phương án dự phòng không dùng Terraform. CI của infra chạy thêm `terraform fmt`/`validate` và `actionlint`. Tác giả PR chưa kiểm thử: `terraform plan/apply` thật, đăng nhập OIDC, chạy workflow, và SSH từ runner GitHub (NSG chặn trừ khi mở rộng `admin_cidr`).
+`scripts/azure-provision.sh` chỉ được giữ làm phương án dự phòng không dùng Terraform.
 
 ---
 
@@ -331,7 +329,7 @@ PR #18 của `job-platform-infra` (đang mở tại thời điểm viết; đã 
 | Tài nguyên | Chỉ số | Ngưỡng cảnh báo | Hành động |
 |:-----------|:-------|:-----------------|:----------|
 | **Tín dụng Azure** | Tín dụng còn lại của từng subscription sinh viên | Sắp hết (kiểm tra Azure Cost Management) | Chuyển sang subscription tiếp theo |
-| **VM Azure** | Trạng thái nguồn | Đang chạy khi không ai kiểm thử | Chạy `scripts/deploy.sh azure down` |
+| **VM Azure** | Trạng thái nguồn | Đang chạy khi không ai kiểm thử | Chạy `scripts/stack.sh down` |
 | **Supabase** (nếu dùng) | Sử dụng lưu trữ | > 400 MB | Lưu trữ dữ liệu cũ |
 | **Supabase** (nếu dùng) | Kết nối cơ sở dữ liệu | > 15 | Tăng giới hạn nhóm |
 | **Upstash** (nếu dùng) | Lệnh/ngày | > 8.000 | Tối ưu chiến lược đệm |
@@ -347,8 +345,8 @@ PR #18 của `job-platform-infra` (đang mở tại thời điểm viết; đã 
 | Rủi ro | Xác suất | Tác động | Chiến lược giảm thiểu |
 |:-------|:---------|:---------|:----------------------|
 | **Cạn kiệt tài nguyên gói miễn phí** | Trung bình | Cao | Giám sát chỉ số sử dụng; nâng cấp chỉ khi cần thiết |
-| **Cạn kiệt tín dụng Azure** | Trung bình | Cao | Deallocate VM sau mỗi phiên; tự động tắt hằng đêm; chuyển sang subscription sinh viên tiếp theo (3 x $100, không gộp chung); dữ liệu không được di chuyển và phải seed lại |
-| **VM bị bỏ chạy** | Trung bình | Trung bình | `az vm auto-shutdown`; kiểm tra `azure status`; tắt hệ điều hành bên trong VM không dừng tính phí |
+| **Cạn kiệt tín dụng Azure** | Trung bình | Cao | Deallocate VM sau mỗi phiên; tự động tắt tùy chọn (`up --hours N`); chuyển sang subscription sinh viên tiếp theo (3 x $100, không gộp chung); dữ liệu không được di chuyển và phải seed lại |
+| **VM bị bỏ chạy** | Trung bình | Trung bình | `scripts/stack.sh down`; kiểm tra `scripts/stack.sh status`; tắt hệ điều hành bên trong VM không dừng tính phí |
 | **Hạn chế của subscription sinh viên** (khu vực/SKU/quota) | Trung bình | Trung bình | Kiểm tra `az vm list-skus` / `az vm list-usage` trước; khu vực và kích thước là tham số của script provision |
 | **Giới hạn tốc độ API (dịch vụ AI)** | Trung bình | Thấp | Triển khai đệm và giới hạn tốc độ; sử dụng Gemini cho yêu cầu số lượng lớn |
 | **Lưu trữ dữ liệu khi khởi động lại dịch vụ** | Thấp | Cao | Dữ liệu nằm trên đĩa VM (Docker volume) và còn nguyên sau khi deallocate; không bao giờ `down -v`; môi trường kiểm thử không có sao lưu của dịch vụ được quản lý |

@@ -14,7 +14,7 @@
 
 ### 9.1 Overview
 
-This section documents the infrastructure strategy and cost analysis for the Vietnam Job Platform. **The deploy target is Microsoft Azure** (an earlier hosting provider was dropped in favour of Azure, and the product has never run in production; PBL6-51 and PBL6-83, `job-platform-infra` PR #18): ONE Linux VM (e.g. `Standard_B2ms`, 2 vCPU / 8 GB) runs the full `docker-compose.prod.yml` from GHCR images. The VM is started only when testing and deallocated afterwards, so it is funded by **Azure for Students credit** (3 accounts x $100, not pooled) rather than by an always-free tier. The cost is therefore *not literally $0*: it is a small, credit-funded amount (see 9.3 and 9.4) with **no out-of-pocket spend** expected within the 16-week project. All dollar figures below are approximate and must be re-checked with the Azure pricing calculator.
+This section documents the infrastructure strategy and cost analysis for the Vietnam Job Platform. **The deploy target is Microsoft Azure** (an earlier hosting provider was dropped in favour of Azure, and the product has never run in production; PBL6-51 and PBL6-83, `job-platform-infra` PR #18): ONE Linux VM (e.g. `Standard_B2s_v2`, 2 vCPU / 8 GB) runs the full `docker-compose.prod.yml` from GHCR images. The VM is started only when testing and deallocated afterwards, so it is funded by **Azure for Students credit** (3 accounts x $100, not pooled) rather than by an always-free tier. The cost is therefore *not literally $0*: it is a small, credit-funded amount (see 9.3 and 9.4) with **no out-of-pocket spend** expected within the 16-week project. All dollar figures below are approximate and must be re-checked with the Azure pricing calculator.
 
 The compose stack self-hosts PostgreSQL, Redis, Elasticsearch and Kafka on the VM for the test environment. Managed free tiers (Supabase, Upstash, Bonsai, Confluent, Cloudflare R2, Grafana Cloud, ...) remain documented in 9.3 and 9.8 as alternatives and for services outside the compose stack.
 
@@ -77,14 +77,14 @@ The following table documents all infrastructure components required for the sys
 
 ### 9.3 Cost Breakdown Analysis
 
-The following table provides a cost analysis for the infrastructure components over the 16-week project duration. Azure figures are **approximate** (Standard_B2ms, Southeast Asia region assumed; check the Azure pricing calculator). Rows marked *alternative* are not used by the compose-based test environment.
+The following table provides a cost analysis for the infrastructure components over the 16-week project duration. Azure figures are **approximate** (Standard_B2s_v2, Southeast Asia region assumed; check the Azure pricing calculator). Rows marked *alternative* are not used by the compose-based test environment.
 
 | Component Category | Service Provider | Offer / Estimated Price | Validity Period | 16-Week Cost |
 |:-------------------|:-----------------|:------------------------|:----------------|:-------------|
-| **Compute (VM)** | Microsoft Azure (Azure for Students) | `Standard_B2ms` (2 vCPU, 8 GB), ~$0.09/h while running; runs the full compose stack | 3 accounts x $100 credit (not pooled); credit-funded | ~$9 per 100 running hours (credit) |
+| **Compute (VM)** | Microsoft Azure (Azure for Students) | `Standard_B2s_v2` (2 vCPU, 8 GB), ~$0.09/h while running; runs the full compose stack | 3 accounts x $100 credit (not pooled); credit-funded | ~$9 per 100 running hours (credit) |
 | **VM disk** | Microsoft Azure (Azure for Students) | 64 GB StandardSSD, ~$5-8/month; billed while the VM is deallocated | Same credit | ~$20-30 (credit) |
 | **Public IP** | Microsoft Azure (Azure for Students) | Standard-SKU public IP is static, ~$3.6/month; billed even while the VM is deallocated | Same credit | ~$13 (credit) |
-| **Auto-shutdown** | Azure `az vm auto-shutdown` | Nightly safety net (default 22:00 Vietnam time) | Free | $0 |
+| **Auto-shutdown** | Azure `az vm auto-shutdown` | Optional safety net, off by default (`stack.sh up --hours N`) | Free | $0 |
 | **Compute (VM)** | Google Cloud Platform | f1-micro instance: 0.2 vCPU, 0.6 GB RAM, 30 GB HDD (alternative) | Always Free (within limits) | $0 |
 | **Managed Database** | Supabase | PostgreSQL: 500 MB storage (alternative to the self-hosted Postgres) | Always Free (within limits) | $0 |
 | **Managed Database** | Neon | PostgreSQL: 1 GB storage, branching (alternative) | Always Free (within limits) | $0 |
@@ -133,7 +133,7 @@ The following strategies keep the infrastructure within the Azure for Students c
 
 | Strategy | Description | Implementation |
 |:---------|:------------|:---------------|
-| **Single On-Demand VM** | One Azure VM runs the full compose stack; start only when testing, deallocate afterwards (deallocated = disk + static IP cost only) | `scripts/deploy.sh azure up` / `azure down`; nightly `az vm auto-shutdown` as a safety net |
+| **Single On-Demand VM** | One Azure VM runs the full compose stack; start only when testing, deallocate afterwards (deallocated = disk + static IP cost only) | `scripts/stack.sh up` / `down`; opt-in `up --hours N` auto-shutdown |
 | **Student Credit Rotation** | Use Azure for Students credit (3 accounts x $100, not pooled); rotate to the next subscription when credit runs low | `AZURE_SUBSCRIPTION_ID` + re-run `scripts/azure-provision.sh` |
 | **Free Tier Utilization** | Use Always Free tiers for services outside the compose stack | Cloudflare R2, GHCR, GitHub Actions, Grafana Cloud (Supabase, Upstash, Bonsai kept as alternatives) |
 | **Egress Cost Avoidance** | Use services with free data transfer (egress) | Cloudflare R2 provides free egress |
@@ -148,7 +148,7 @@ The following strategies keep the infrastructure within the Azure for Students c
 
 #### 9.6.1 Test / Demo Architecture (Azure VM)
 
-All services run on one Azure Linux VM via `docker-compose.prod.yml` (project `job-platform-prod`, internal network, only the gateway and web are published). The AI service is not part of the compose stack.
+All services run on one Azure Linux VM via `docker-compose.prod.yml` (project `job-platform-prod`, internal network, only Caddy is published on 80/443; it fronts the gateway and web).
 
 ```mermaid
 flowchart TB
@@ -157,8 +157,9 @@ flowchart TB
     end
 
     subgraph Azure["Microsoft Azure (Azure for Students credit)"]
-        subgraph VM["1 Linux VM (e.g. Standard_B2ms, 8 GB) - docker-compose.prod.yml"]
-            Web["Web (:80)"]
+        subgraph VM["1 Linux VM (e.g. Standard_B2s_v2, 8 GB) - docker-compose.prod.yml"]
+            Caddy["Caddy (:80/:443)"]
+            Web["Web"]
             Gateway["API Gateway (:5000)"]
             Auth["Auth Service"]
             Job["Job Service"]
@@ -166,6 +167,7 @@ flowchart TB
             App["Application Service"]
             Profile["Profile Service"]
             Notif["Notification Service"]
+            AI["AI Service (:6000)"]
 
             subgraph Data["Self-hosted data services (no host ports)"]
                 PG[("PostgreSQL<br/>DB per service")]
@@ -178,14 +180,16 @@ flowchart TB
 
     GHCR["GHCR images"] -->|pull| VM
 
-    User --> Web
-    User --> Gateway
+    User --> Caddy
+    Caddy --> Web
+    Caddy --> Gateway
     Gateway --> Auth
     Gateway --> Job
     Gateway --> Search
     Gateway --> App
     Gateway --> Profile
     Gateway --> Notif
+    Gateway --> AI
 
     Auth --> PG
     Job --> PG
@@ -243,13 +247,13 @@ flowchart TB
 | 1 | Build all services and applications | CI/CD (GitHub Actions) | All builds pass |
 | 2 | Run all automated tests (optional SonarCloud analysis) | CI/CD (GitHub Actions) | All tests pass |
 | 3 | Package Docker images and push to GHCR | CI/CD (GitHub Actions) | Images pushed successfully |
-| 4 | Start the VM and deploy: `scripts/deploy.sh azure up` (starts VM, syncs compose and env, pulls images, `up -d --wait`) | TM1 | Containers healthy |
+| 4 | Start the VM and deploy: `scripts/stack.sh up` (starts VM, pins images, syncs compose and env, pulls images, `up -d --wait`) | TM1 | Containers healthy |
 | 5 | Run smoke tests (`/health` through the gateway, `/health/ready` per service) | All | Key endpoints respond |
 | 6 | Invite users for testing | All | Users can access the environment |
 | 7 | Collect and address feedback | All | Issues resolved |
-| 8 | Deallocate: `scripts/deploy.sh azure down` | TM1 | VM deallocated (disk + static IP cost only) |
+| 8 | Deallocate: `scripts/stack.sh down` | TM1 | VM deallocated (disk + static IP cost only) |
 
-The VM is created once with Terraform (`terraform/`, see 9.7.4; `scripts/azure-provision.sh` remains as a fallback). The steps above can also be run from the manual `deploy-azure.yml` workflow. Both scripts support `--dry-run`.
+The VM is created once with Terraform (`terraform/`, see 9.7.4; `scripts/azure-provision.sh` remains as a fallback). Both scripts support `--dry-run`.
 
 #### 9.7.2 Rollback and Credit Management
 
@@ -257,13 +261,13 @@ The VM is created once with Terraform (`terraform/`, see 9.7.4; `scripts/azure-p
 |:-----|:-------|:------|:-----------|
 | 1 | Roll back to a previous image tag: `scripts/deploy.sh --tag <previous-sha> azure rollback` | TM1 | Previous version healthy |
 | 2 | Never remove volumes (`docker compose down -v`) | TM1 | Data preserved across sessions |
-| 3 | Always deallocate after testing; check `azure status` | TM1 | VM not running idle |
+| 3 | Always deallocate after testing; check `scripts/stack.sh status` | TM1 | VM not running idle |
 | 4 | When credit runs low, rotate to the next student subscription and re-provision | TM1 | New VM up; data re-seeded |
 | 5 | Update documentation | All | Documentation reflects the environment |
 
 #### 9.7.3 Deployment Pipeline
 
-There is no automatic deploy: CI builds, tests and publishes images to GHCR only; every deploy (`deploy-azure.yml`) and every `terraform apply` is a manual `workflow_dispatch` in the `production` environment. The diagram shows the manual flow.
+There is no automatic deploy: CI builds, tests and publishes images to GHCR only; every deploy (`scripts/stack.sh`) and every `terraform apply` is run manually. The diagram shows the manual flow.
 
 ```mermaid
 flowchart LR
@@ -277,22 +281,16 @@ flowchart LR
     Test -->|Issue| Rollback["azure rollback --tag"]
 ```
 
-> **Image publishing status (PBL6-84):** all 8 deployable repositories (`auth-svc`, `gateway`, `job-svc`, `search-svc`, `app-svc`, `profile-svc`, `notif-svc`, `web`) publish `ghcr.io/dut-pbl6-2026/job-platform-<repo>` (tags: long commit SHA and `latest`) once the pending PRs merge: `search-svc` #14, `app-svc` #8, `profile-svc` #7 and `notif-svc` #7 (each PR now bundles health/logging, optional SonarCloud and `publish-image.yml`) and `web` #23 add `publish-image.yml` (`auth-svc`, `gateway` and `job-svc` already publish). `mobile` #16 removes the old hosting URL from the mobile app. GHCR packages are private by default: make them public, or set `GHCR_USER` / `GHCR_TOKEN` (PAT with `read:packages`) for the VM pull. The `web` image bakes `VITE_API_BASE_URL` in at build time from a repository variable, so set it to the public gateway URL before the first publish.
-
 #### 9.7.4 Infrastructure as Code and Manual CD (PBL6-83)
 
-`job-platform-infra` PR #18 (open at the time of writing; it also contains the PBL6-51 production compose and deploy scripts) replaces the manual provisioning script with Terraform and adds manually triggered GitHub Actions workflows:
+`job-platform-infra` keeps the VM, network and optional shutdown schedule as Terraform, with local deploy scripts and no CI/CD workflows:
 
 | Item | Description |
 |:-----|:------------|
-| `terraform/` (`azurerm ~> 4`, pinned) | Resource group, VNet/subnet, NSG (SSH restricted to `admin_cidr`; 80, 443 and optional gateway port), Standard static public IP with DNS label, NIC, Ubuntu 24.04 VM (`Standard_B2ms`, 64 GB StandardSSD, cloud-init installs Docker + compose plugin), and a VM shutdown schedule (default 15:00 UTC = 22:00 Vietnam time) |
+| `terraform/` (`azurerm ~> 4`, pinned) | Resource group, VNet/subnet, NSG (SSH restricted to `admin_cidr`; 80, 443 and optional gateway port), Standard static public IP with DNS label, NIC, Ubuntu 24.04 VM (`Standard_B2s_v2`, 64 GB StandardSSD, cloud-init installs Docker + compose plugin), and an optional VM shutdown schedule (off by default; 15:00 UTC = 22:00 Vietnam time when enabled) |
 | One workspace per subscription | `envs/sub1\|sub2\|sub3.tfvars` with one Terraform workspace/state each; optional `azurerm` remote backend; tfstate and tfvars are git-ignored. Rotating to the next student subscription = new workspace + `apply` |
-| `terraform.yml` | PRs touching `terraform/**` run `fmt` + `validate`; `plan` only when OIDC and remote state are configured (otherwise skipped); manual `workflow_dispatch` `plan` or `apply`, where **apply runs in the `production` environment** (required reviewers) |
-| `deploy-azure.yml` | Manual `workflow_dispatch` with action `up`, `down`, `status` or `rollback`, an `image_tag` and `auto_deallocate_after_hours` (0-23); runs `scripts/deploy.sh`; smoke test on `/health` and `/health/ready` (readiness enforced only when `REQUIRE_HEALTH_READY=true`); concurrency-guarded |
-| Authentication | Azure OIDC (`azure/login`) when the `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` secrets exist; otherwise an SSH-only fallback (`AZURE_VM_HOST`, `AZURE_SSH_PRIVATE_KEY`, `PROD_ENV_FILE`) that supports only `up` and `rollback` (no VM power control) |
-| Auto-deallocate | No sleep jobs: `auto_deallocate_after_hours=N` (OIDC mode) re-sets the VM's native Azure auto-shutdown to now + N hours; the nightly 22:00 Vietnam-time schedule from Terraform remains the safety net |
 
-`scripts/azure-provision.sh` is kept only as a no-Terraform fallback. The infra CI additionally runs `terraform fmt`/`validate` and `actionlint`. Not yet tested by the PR author: real `terraform plan/apply`, OIDC login, workflow runs, and SSH from GitHub runners (the NSG blocks them unless `admin_cidr` is widened).
+`scripts/azure-provision.sh` is kept only as a no-Terraform fallback.
 
 ---
 
@@ -331,7 +329,7 @@ To ensure free tier limits and the Azure credit are not exceeded, the following 
 | Resource | Metric | Alert Threshold | Action |
 |:---------|:-------|:-----------------|:-------|
 | **Azure credit** | Remaining credit per student subscription | Running low (check Azure Cost Management) | Rotate to the next subscription |
-| **Azure VM** | Power state | Running while nobody is testing | Run `scripts/deploy.sh azure down` |
+| **Azure VM** | Power state | Running while nobody is testing | Run `scripts/stack.sh down` |
 | **Supabase** (if used) | Storage usage | > 400 MB | Archive old data |
 | **Supabase** (if used) | Database connections | > 15 | Increase pooling limits |
 | **Upstash** (if used) | Commands/day | > 8,000 | Optimise caching strategy |
@@ -347,8 +345,8 @@ To ensure free tier limits and the Azure credit are not exceeded, the following 
 | Risk | Probability | Impact | Mitigation Strategy |
 |:-----|:------------|:-------|:-------------------|
 | **Free tier resource exhaustion** | Medium | High | Monitor usage metrics; upgrade only if necessary |
-| **Azure credit exhaustion** | Medium | High | Deallocate the VM after every session; nightly auto-shutdown; rotate to the next student subscription (3 x $100, not pooled); data does not migrate and must be re-seeded |
-| **VM left running** | Medium | Medium | `az vm auto-shutdown`; check `azure status`; stopping the OS inside the VM does not stop billing |
+| **Azure credit exhaustion** | Medium | High | Deallocate the VM after every session; opt-in auto-shutdown (`up --hours N`); rotate to the next student subscription (3 x $100, not pooled); data does not migrate and must be re-seeded |
+| **VM left running** | Medium | Medium | `scripts/stack.sh down`; check `scripts/stack.sh status`; stopping the OS inside the VM does not stop billing |
 | **Student subscription restrictions** (region/SKU/quota) | Medium | Medium | Check `az vm list-skus` / `az vm list-usage` first; region and size are parameters of the provisioning script |
 | **API rate limiting (AI services)** | Medium | Low | Implement caching and rate limiting; use Gemini for high-volume requests |
 | **Data persistence across service restarts** | Low | High | Data lives on the VM disk (Docker volumes) and survives deallocation; never `down -v`; there is no managed-service backup in the test environment |

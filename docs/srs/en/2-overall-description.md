@@ -211,7 +211,7 @@ The system operates in a cloud-native environment using containerization and man
 
 | Component | Specification | Provider |
 |:----------|:--------------|:---------|
-| **Hosting** | ONE Linux VM (e.g. Standard_B2ms, 8 GB) running `docker-compose.prod.yml`; started on demand, deallocated after testing | Microsoft Azure (Azure for Students credit) |
+| **Hosting** | ONE Linux VM (e.g. Standard_B2s_v2, 8 GB) running `docker-compose.prod.yml`; started on demand, deallocated after testing | Microsoft Azure (Azure for Students credit) |
 | **Database** | PostgreSQL (self-hosted in compose) | Azure VM |
 | **Cache** | Redis (self-hosted in compose) | Azure VM |
 | **Search** | Elasticsearch (self-hosted in compose) | Azure VM |
