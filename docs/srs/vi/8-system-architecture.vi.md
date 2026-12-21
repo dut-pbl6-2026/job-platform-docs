@@ -583,7 +583,7 @@ sequenceDiagram
     Auth->>DB: Lưu refresh_tokens (expiry_date, is_revoked=false)
     Auth-->>Gateway: JWT + Refresh Token
     Gateway-->>Client: JWT + Refresh Token
-    Note over Client,Gateway: Web (X-Auth-Transport: cookie): refresh token nằm trong cookie HttpOnly, body refreshToken null
+    Note over Client,Gateway: Web (X-Auth-Transport: cookie): cả hai token nằm trong cookie HttpOnly, token trong body là null
 
     Client->>Gateway: POST /api/auth/refresh (refreshToken, hoặc cookie trên web)
     Gateway->>Auth: Chuyển tiếp

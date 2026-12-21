@@ -583,7 +583,7 @@ sequenceDiagram
     Auth->>DB: Store refresh_tokens (expiry_date, is_revoked=false)
     Auth-->>Gateway: JWT + Refresh Token
     Gateway-->>Client: JWT + Refresh Token
-    Note over Client,Gateway: Web (X-Auth-Transport: cookie): refresh token in an HttpOnly cookie, body refreshToken null
+    Note over Client,Gateway: Web (X-Auth-Transport: cookie): both tokens in HttpOnly cookies, body tokens null
 
     Client->>Gateway: POST /api/auth/refresh (refreshToken, or the cookie on web)
     Gateway->>Auth: Forward

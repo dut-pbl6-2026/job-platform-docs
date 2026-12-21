@@ -375,7 +375,7 @@ WebSocket Realtime Notifications provide instant, in-app notifications to users 
 
 | ID | Requirement | Acceptance Criteria |
 |:---|:------------|:-------------------|
-| WS-01-01 | The system shall support WebSocket connections for authenticated users | - WebSocket endpoint: `/ws/notifications`<br>- Connection established after JWT authentication<br>- Multiple connections per user supported |
+| WS-01-01 | The system shall support WebSocket connections for authenticated users | - WebSocket endpoint: `/ws/notifications`<br>- Connection established after JWT authentication<br>- Web client: the handshake carries the HttpOnly access cookie (no token in the URL); the endpoint authenticates from it and checks the `Origin` header<br>- Multiple connections per user supported |
 | WS-01-02 | The system shall send real-time notifications to recruiters when someone applies | - Notification: "New application for [Job Title]"<br>- Includes applicant name and timestamp<br>- Link to application detail |
 | WS-01-03 | The system shall send real-time notifications to job seekers on application status changes | - Notification: "Your application for [Job Title] has been [Status]"<br>- Includes status and timestamp<br>- Link to application detail |
 | WS-01-04 | The system shall send real-time notifications when new jobs are posted (optional) | - Notification: "New job: [Job Title] at [Company]"<br>- For users who have saved searches or preferences<br>- Link to job detail |
