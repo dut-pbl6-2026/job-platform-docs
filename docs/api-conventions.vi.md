@@ -71,6 +71,7 @@ Trong giai đoạn chuyển đổi, các field phẳng cũ (`companyName`, `cate
 | Tìm kiếm tự do dùng `q` | `GET /api/search/jobs?q=dotnet`, `GET /api/admin/users?q=lan@` |
 | Bộ lọc nhiều giá trị phân tách bằng dấu phẩy. Các giá trị của **cùng một** tham số kết hợp theo OR, các tham số khác nhau kết hợp theo AND | `employmentType=FullTime,PartTime&location=Hà Nội` |
 | Kỹ năng nhận `skillOp=or` (mặc định) hoặc `skillOp=and` | `skills=C#,SQL&skillOp=and` |
+| Tìm việc nhận `region=north`, `central` hoặc `south` (một giá trị; giá trị khác trả 400). Tin khớp khi địa điểm có tên một tỉnh của miền đó, tên hiện nay hoặc tên trước sáp nhập; Thanh Hóa, Nghệ An thuộc miền Trung, Tây Nguyên cũng vậy. Có thêm `location` thì phải khớp cả hai. Tin không ghi tỉnh (ví dụ Remote) không thuộc miền nào | `region=central`, `region=south&location=Quận 1` |
 | Bộ lọc trỏ tới tài nguyên khác nhận **id** của tài nguyên đó | `category=<UUID của danh mục>` |
 | Sắp xếp dùng `sortBy` với danh sách token cố định | `relevance` (mặc định), `created_at_desc`, `created_at_asc`, `salary_desc`, `salary_asc` |
 
