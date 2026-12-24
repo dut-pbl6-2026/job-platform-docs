@@ -225,7 +225,7 @@ The Application Service manages the job application process. It allows job seeke
 | ID | Requirement | Acceptance Criteria |
 |:---|:------------|:-------------------|
 | APP-01-01 | The system shall allow job seekers to apply for a job | - Apply endpoint: `POST /api/applications`<br>- Submit: job_id, cover_letter (optional), CV file upload<br>- CV stored in object storage |
-| APP-01-02 | The system shall prevent duplicate applications | - User can only apply once per job<br>- Returns 409 Conflict if already applied |
+| APP-01-02 | The system shall prevent duplicate applications | - User can only apply once per job<br>- Returns `409 ALREADY_APPLIED` if already applied<br>- A job whose status is not Active (for example Closed or Deleted) returns `409 JOB_NOT_ACCEPTING_APPLICATIONS`, so the client can tell the two apart; a job that does not exist returns `404`<br>- Both 409 bodies are `{ message, errorCode }`; the client branches on `errorCode`, never on `message` |
 | APP-01-03 | The system shall allow job seekers to view their application history | - GET endpoint: `GET /api/applications/me`<br>- Pagination support<br>- Filters by status |
 | APP-01-04 | The system shall allow job seekers to view application details | - GET endpoint: `GET /api/applications/{id}`<br>- Returns full application details<br>- Only accessible by the applicant |
 | APP-01-05 | The system shall allow recruiters to view applications for their jobs | - GET endpoint: `GET /api/applications/job/{jobId}`<br>- Only recruiter who owns the job<br>- Pagination and status filters |
@@ -235,7 +235,7 @@ The Application Service manages the job application process. It allows job seeke
 
 | Endpoint | Method | Request Body | Response | Validation Rules |
 |:---------|:-------|:-------------|:---------|:-----------------|
-| `/api/applications` | POST | FormData: job_id, cover_letter, cv_file | `{ id, message }` | User must be authenticated; job must exist; no duplicate application |
+| `/api/applications` | POST | FormData: job_id, cover_letter, cv_file | `{ id, message }` | User must be authenticated; job must exist and be Active (`409 JOB_NOT_ACCEPTING_APPLICATIONS`); no duplicate application (`409 ALREADY_APPLIED`) |
 | `/api/applications/me` | GET | Query: status, page, size | Paginated response | User must be authenticated |
 | `/api/applications/{id}` | GET | - | ApplicationDetailDTO | User must be applicant or job owner |
 | `/api/applications/job/{jobId}` | GET | Query: status, page, size | Paginated response | User must be recruiter who owns the job |
