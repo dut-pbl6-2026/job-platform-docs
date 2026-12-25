@@ -217,6 +217,7 @@ The system integrates with several external services. The following table docume
 | **Push Notification Service (FCM)** | Mobile push notifications | HTTP/ REST | JSON | SHOULD | Medium |
 | **AI Service (OpenAI/Gemini)** | AI chatbot and resume scoring | HTTP/ REST | JSON | NICE | Low (Feature-specific) |
 | **Telegram Bot API** | Job alerts via Telegram | HTTP/ Webhook | JSON | NICE | Low (Feature-specific) |
+| **MCP Clients (AI Agents)** | Agent access to tools, resources and prompts for candidates and recruiters | JSON-RPC / Streamable HTTP + OAuth 2.1 | JSON | SHOULD | Medium |
 | **Object Storage (Cloudflare R2)** | Store CV files and avatars | S3-compatible API | Binary files | SHOULD | Medium |
 | **Managed Database (Supabase)** | PostgreSQL database | TCP/ PostgreSQL | SQL | MUST | High |
 | **Managed Cache (Upstash)** | Redis cache | TCP/ Redis | Redis protocol | SHOULD | Medium |

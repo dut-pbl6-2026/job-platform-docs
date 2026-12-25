@@ -152,6 +152,10 @@ C4Context
 
 ---
 
+### MCP Platform v2.0 (normative reference)
+
+The v2.0 extension - MCP access for AI agents, the CV builder, recruiter collaboration/tasks, email and interviews - is specified normatively in [Part 11](11-mcp-platform-v2.md). It adds a new service (`job-platform-mcp`) and no Admin MCP surface.
+
 **End of Part 1**
 
 ---

@@ -271,6 +271,7 @@ Dự án phải được triển khai theo mô hình **đa repo (multirepo)**: m
 | `job-platform-ai-svc` | AI Copilot & Chấm điểm CV (Tùy chọn) | Python FastAPI |
 | `job-platform-infra` | Docker Compose, Manifests Kubernetes, Kịch bản triển khai | YAML / Shell |
 | `job-platform-docs` | Kế hoạch tổng thể, SRS (EN/VI), chiến lược Git, quản trị dự án và mẫu tài liệu | Markdown |
+| `job-platform-mcp` | Máy chủ MCP: lớp OAuth 2.1, công cụ/tài nguyên/prompt, kiểm toán (SRS Phần 11) | .NET Web API (MCP C# SDK) |
 
 Vì không thể tham chiếu thư mục trực tiếp (`../shared/`) giữa các repository khác nhau, repository `job-platform-shared` phải được xây dựng và xuất bản dưới dạng gói **NuGet** lên một feed riêng tư (ví dụ: GitHub Packages, Azure Artifacts, hoặc NuGet.org). Tất cả các microservice phải tham chiếu gói này thông qua `<PackageReference>` trong file .csproj. Mỗi repository tuân theo quy tắc Semantic Versioning (SemVer 2.0); khi thư viện dùng chung thay đổi, một phiên bản mới được xuất bản và các dịch vụ phụ thuộc được cập nhật dần dần.
 
@@ -368,6 +369,12 @@ Các user stories sau đây đại diện cho chức năng chính của hệ th�
 | US-19 | Với vai trò **Người tìm việc**, tôi muốn **gợi ý việc làm cá nhân hóa** | - Nguồn gợi ý<br>- Dựa trên lịch sử và kỹ năng<br>- Có thể làm mới |
 | US-20 | Với vai trò **Người dùng**, tôi muốn **sử dụng nền tảng bằng tiếng Việt hoặc tiếng Anh** | - Bộ chọn ngôn ngữ<br>- Tất cả giao diện được dịch<br>- Tùy chọn được lưu lại |
 | US-21 | Với vai trò **Người dùng**, tôi muốn **đăng nhập bằng Google hoặc Facebook** | - Nút đăng nhập mạng xã hội<br>- Luồng OAuth<br>- Liên kết tài khoản |
+| US-22 | Với vai trò **Người tìm việc**, tôi muốn **tạo CV từ hồ sơ** để CV luôn mới nhất | - Một CV tổng hợp trực tiếp từ hồ sơ<br>- Mục chỉ có trong CV có thể đưa vào hồ sơ<br>- Xuất PDF, JSON và Markdown |
+| US-23 | Với vai trò **ứng viên hoặc nhà tuyển dụng**, tôi muốn **dùng nền tảng qua AI agent** để hành động mà không cần giao diện web | - Đăng nhập OAuth 2.1 cho máy khách MCP<br>- Công cụ, tài nguyên và prompt có kiểu<br>- Không có quyền Admin |
+| US-24 | Với vai trò **Nhà tuyển dụng**, tôi muốn **cộng tác với nhóm trên một đơn ứng tuyển** để cả nhóm xử lý trên cùng dữ liệu | - Nhóm tuyển dụng có vai trò<br>- Phân công<br>- Ghi chú theo luồng có nhắc tên<br>- Các bước tuyển dụng |
+| US-25 | Với vai trò **Nhà tuyển dụng**, tôi muốn **theo dõi công việc và checklist** để không bỏ sót việc cần làm | - Công việc giao được, có hạn<br>- Mục checklist<br>- Mẫu theo bước<br>- Hàng đợi việc của tôi |
+| US-26 | Với vai trò **ứng viên hoặc nhà tuyển dụng**, tôi muốn **trao đổi email theo từng đơn** để cuộc trò chuyện ở một nơi | - Luồng hộp thư đi/đến theo đơn<br>- Khớp trả lời theo reply-to<br>- Lưu một năm |
+| US-27 | Với vai trò **Nhà tuyển dụng**, tôi muốn **đặt, đổi và huỷ lịch phỏng vấn** để hai bên có cùng một lịch | - Tạo/cập nhật/huỷ phỏng vấn<br>- Tải `.ics`<br>- Hiển thị theo múi giờ |
 
 ---
 

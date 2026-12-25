@@ -301,7 +301,7 @@ flowchart LR
 | Dịch vụ | Nhà cung cấp | Giới hạn | Sử dụng |
 |:--------|:-------------|:---------|:--------|
 | **Tính toán** | GCP | f1-micro (0.2 vCPU, 0.6 GB RAM) | Gateway hoặc giám sát nhẹ |
-| **Tính toán** | Microsoft Azure (tín dụng sinh viên) | 1 VM, ~$0,09/giờ khi chạy, chi trả bằng tín dụng (không miễn phí) | Tất cả microservices + web + dịch vụ dữ liệu tự lưu trữ |
+| **Tính toán** | Microsoft Azure (tín dụng sinh viên) | 1 VM, ~$0,09/giờ khi chạy, chi trả bằng tín dụng (không miễn phí) | Tất cả microservices + web + MCP + bộ dựng Typst + dịch vụ dữ liệu tự lưu trữ |
 | **Cơ sở dữ liệu** | Supabase | 500 MB lưu trữ | Thay thế cho PostgreSQL tự lưu trữ |
 | **Bộ nhớ đệm** | Upstash | 10.000 lệnh/ngày | Thay thế cho Redis tự lưu trữ |
 | **Tìm kiếm** | Bonsai | 1 GB cluster | Thay thế cho Elasticsearch tự lưu trữ |

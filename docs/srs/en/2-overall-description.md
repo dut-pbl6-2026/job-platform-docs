@@ -271,6 +271,7 @@ The project must be implemented as a **multirepo**: each microservice, shared li
 | `job-platform-ai-svc` | AI Copilot & Resume Scoring (Optional) | Python FastAPI |
 | `job-platform-infra` | Docker Compose, Kubernetes Manifests, Deployment Scripts | YAML / Shell |
 | `job-platform-docs` | Master plan, SRS (EN/VI), Git strategy, project governance, and templates | Markdown |
+| `job-platform-mcp` | MCP server: OAuth 2.1 edge, tools/resources/prompts, audit (SRS Part 11) | .NET Web API (MCP C# SDK) |
 
 Since direct folder references (`../shared/`) are not possible across repositories, the `job-platform-shared` repository must be built and published as a **NuGet package** to a private feed (e.g., GitHub Packages, Azure Artifacts, or NuGet.org). All microservices must reference this package via `PackageReference` in their `.csproj` files. Each repository follows semantic versioning (SemVer 2.0); when the shared library changes, a new version is published and dependent services are updated incrementally.
 
@@ -368,6 +369,12 @@ The following user stories represent the primary functionality of the system, or
 | US-19 | As a **Job Seeker**, I want **personalised job recommendations** | - Recommendation feed<br>- Based on history and skills<br>- Refreshable |
 | US-20 | As a **User**, I want to **use the platform in Vietnamese or English** | - Language selector<br>- All UI translated<br>- Persisted preference |
 | US-21 | As a **User**, I want to **login using Google or Facebook** | - Social login buttons<br>- OAuth flow<br>- Account linking |
+| US-22 | As a **Job Seeker**, I want to **build a CV from my profile** so that it is always current | - One CV assembled live from the profile<br>- CV-only entries promotable into the profile<br>- PDF, JSON and Markdown export |
+| US-23 | As a **candidate or recruiter**, I want to **use the platform through an AI agent** so that I can act without the web UI | - OAuth 2.1 sign-in for MCP clients<br>- Typed tools, resources and prompts<br>- No Admin access |
+| US-24 | As a **Recruiter**, I want to **collaborate with my team on one application** so that we act on a shared record | - Hiring teams with roles<br>- Assignments<br>- Threaded notes with mentions<br>- Pipeline stages |
+| US-25 | As a **Recruiter**, I want to **track tasks and checklists** so that follow-ups are not lost | - Assignable tasks with due dates<br>- Checklist items<br>- Stage templates<br>- My-task queue |
+| US-26 | As a **candidate or recruiter**, I want to **exchange email per application** so that the conversation stays in one place | - Inbox/outbox thread per application<br>- Reply-to threading<br>- One-year retention |
+| US-27 | As a **Recruiter**, I want to **schedule, reschedule and cancel interviews** so that both sides share one calendar entry | - Interview create/update/cancel<br>- `.ics` download<br>- Timezone-aware display |
 
 ---
 

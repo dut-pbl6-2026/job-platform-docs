@@ -301,7 +301,7 @@ flowchart LR
 | Service | Provider | Limit | Usage |
 |:--------|:---------|:------|:------|
 | **Compute** | GCP | f1-micro (0.2 vCPU, 0.6 GB RAM) | Lightweight gateway or monitoring |
-| **Compute** | Microsoft Azure (student credit) | 1 VM, ~$0.09/h running, credit-funded (not free) | All microservices + web + self-hosted data services |
+| **Compute** | Microsoft Azure (student credit) | 1 VM, ~$0.09/h running, credit-funded (not free) | All microservices + web + MCP + Typst renderer + self-hosted data services |
 | **Database** | Supabase | 500 MB storage | Alternative to the self-hosted PostgreSQL |
 | **Cache** | Upstash | 10,000 commands/day | Alternative to the self-hosted Redis |
 | **Search** | Bonsai | 1 GB cluster | Alternative to the self-hosted Elasticsearch |

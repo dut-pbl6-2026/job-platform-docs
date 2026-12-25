@@ -52,8 +52,12 @@ Phụ lục này định nghĩa các thuật ngữ kỹ thuật, từ viết t�
 | **JWT** | JSON Web Token – token nhỏ gọn, an toàn cho URL để truyền thông tin an toàn giữa các bên |
 | **KRaft** | Kafka Raft – giao thức đồng thuận mới được sử dụng trong Kafka 4.x, thay thế ZooKeeper |
 | **LTS** | Hỗ trợ dài hạn – phiên bản phát hành với hỗ trợ và bảo trì mở rộng |
+| **MCP** | Giao thức Ngữ cảnh Mô hình – giao thức mở chuẩn hoá cách AI agent khám phá và gọi công cụ, tài nguyên, prompt do máy chủ cung cấp |
 | **Microservices** | Phong cách kiến trúc cấu trúc ứng dụng như một tập hợp các dịch vụ kết nối lỏng lẻo |
 | **Multirepo** | Chiến lược phát triển sử dụng nhiều kho lưu trữ độc lập, mỗi kho chứa một dự án hoặc dịch vụ duy nhất |
+| **OAuth 2.1** | Khung uỷ quyền mà máy khách MCP dùng: authorization code kèm PKCE, access token ngắn hạn và refresh token luân chuyển |
+| **Outbox** | Mẫu transactional outbox – thay đổi nghiệp vụ và sự kiện được ghi trong cùng một giao dịch cơ sở dữ liệu rồi phát đi đáng tin cậy |
+| **PKCE** | Proof Key for Code Exchange – ràng buộc authorization code với máy khách đã yêu cầu nó bằng một verifier đã băm |
 | **RAG** | Tạo sinh tăng cường truy xuất – kỹ thuật AI truy xuất tài liệu liên quan để bổ sung phản hồi LLM |
 | **RBAC** | Kiểm soát truy cập dựa trên vai trò – phương pháp hạn chế truy cập hệ thống dựa trên vai trò người dùng |
 | **REST** | Chuyển trạng thái biểu diễn – một phong cách kiến trúc cho thiết kế ứng dụng mạng |
@@ -61,6 +65,7 @@ Phụ lục này định nghĩa các thuật ngữ kỹ thuật, từ viết t�
 | **SPA** | Ứng dụng trang đơn – ứng dụng web tải một trang HTML duy nhất và cập nhật nội dung động |
 | **TLS** | Bảo mật tầng giao vận – giao thức mật mã cho giao tiếp an toàn qua mạng |
 | **TTL** | Thời gian sống – cơ chế giới hạn tuổi thọ của dữ liệu trong hệ thống |
+| **Typst** | Hệ thống dàn trang dựa trên markup dùng để dựng tài liệu CV sang PDF, SVG và HTML |
 | **VM** | Máy ảo – mô phỏng dựa trên phần mềm của một máy tính vật lý |
 | **WebSocket** | Giao thức truyền thông cung cấp kênh truyền thông song công toàn phần qua một kết nối TCP duy nhất |
 | **YARP** | Yet Another Reverse Proxy – thư viện reverse proxy cho .NET |
@@ -85,14 +90,19 @@ Phụ lục này định nghĩa các thuật ngữ kỹ thuật, từ viết t�
 | CI/CD | Tích hợp liên tục / Triển khai liên tục |
 | CORS | Chia sẻ tài nguyên đa nguồn gốc |
 | CRUD | Tạo, Đọc, Cập nhật, Xóa |
+| DCR | Đăng ký máy khách động (Dynamic Client Registration) |
 | DTO | Đối tượng truyền dữ liệu |
 | FCM | Firebase Cloud Messaging |
 | HPA | Bộ mở rộng pod tự động theo chiều ngang |
+| ICS | iCalendar – định dạng tệp lịch `.ics` |
 | JWT | JSON Web Token |
 | K8s | Kubernetes |
 | LLM | Mô hình ngôn ngữ lớn |
 | LTS | Hỗ trợ dài hạn |
+| MCP | Giao thức Ngữ cảnh Mô hình (Model Context Protocol) |
+| OAuth 2.1 | Khung uỷ quyền OAuth, phiên bản 2.1 |
 | ORM | Ánh xạ đối tượng-quan hệ |
+| PKCE | Proof Key for Code Exchange |
 | QA | Đảm bảo chất lượng |
 | RAG | Tạo sinh tăng cường truy xuất |
 | RBAC | Kiểm soát truy cập dựa trên vai trò |
@@ -270,6 +280,18 @@ Phụ lục này cung cấp đặc tả API cho tất cả dịch vụ. Tài li�
 | **AI** | `/api/ai/score-resume` | POST | Chấm điểm CV (token chấm điểm của app-svc, hoặc `Recruiter`/`Admin`; ứng viên `403`) | TỐT NÊN CÓ |
 | **Trình thu thập** | `/api/crawler/trigger` | POST | Kích hoạt crawl thủ công (Admin) | BẮT BUỘC |
 | **Trình thu thập** | `/api/crawler/status` | GET | Trạng thái crawl + lỗi fallback | BẮT BUỘC |
+| **MCP** | `/mcp` | POST | Điểm cuối MCP Streamable HTTP (OAuth bearer, không có bề mặt Admin) | NÊN CÓ |
+| **OAuth** | `/.well-known/oauth-authorization-server` | GET | Metadata máy chủ uỷ quyền (RFC 8414) | NÊN CÓ |
+| **OAuth** | `/oauth/register` | POST | Đăng ký máy khách động | NÊN CÓ |
+| **OAuth** | `/oauth/authorize`, `/oauth/token` | GET, POST | Đồng ý PKCE, token code/refresh, trao đổi token | NÊN CÓ |
+| **CV** | `/api/cv`, `/api/cv/export` | GET, PUT | CV tổng hợp và xuất PDF/JSON/Markdown | NÊN CÓ |
+| **CV** | `/api/cv/supplements[/{id}[/promote]]` | POST, PUT, DELETE | Mục chỉ có trong CV và thăng cấp vào hồ sơ | NÊN CÓ |
+| **Cộng tác** | `/api/applications/{id}/notes|assignments|tasks` | GET, POST, PUT, DELETE | Ghi chú theo luồng, phân công và công việc | NÊN CÓ |
+| **Cộng tác** | `/api/jobs/{id}/hiring-teams|pipeline-stages|checklist-templates` | GET, POST, PUT, DELETE | Nhóm tuyển dụng, bước tuyển dụng và mẫu checklist | NÊN CÓ |
+| **Công việc** | `/api/tasks/mine`, `/api/checklist/{id}/toggle` | GET, PUT | Hàng đợi việc cá nhân và đánh dấu checklist | NÊN CÓ |
+| **Email** | `/api/notifications/email/threads[/{id}[/reply]]` | GET, POST | Luồng hộp thư và trả lời | NÊN CÓ |
+| **Email** | `/api/internal/email/inbound` | POST | Webhook nhà cung cấp có chữ ký | NÊN CÓ |
+| **Phỏng vấn** | `/api/interviews[/{id}[/ics]]` | GET, POST, PUT | Vòng đời phỏng vấn và tải `.ics` | NÊN CÓ |
 
 ---
 
@@ -321,6 +343,18 @@ Phụ lục này cung cấp lược đồ cơ sở dữ liệu cho tất cả d�
 | **notifications** | id (UUID, PK), user_id, type, channel, subject, body, status, sent_at, error_message, created_at | Bản ghi thông báo |
 | **email_logs** | id (UUID, PK), recipient_email, subject, template_name, status, sent_at, error_message, created_at | Nhật ký gửi email |
 | **user_preferences** | id (UUID, PK), user_id (unique), email_notifications_enabled, marketing_emails_enabled, created_at, updated_at | Tùy chọn thông báo của người dùng |
+
+### E.6 Bổ sung lược đồ v2.0 (Nền tảng MCP)
+
+Các bảng này mở rộng cơ sở dữ liệu trong E.1-E.5 cho các bề mặt v2.0 (SRS Phần 11).
+
+| Cơ sở dữ liệu | Bảng mới | Mục đích |
+|:---|:---|:---|
+| `auth_db` | `oauth_clients`, `oauth_authorization_codes`, `oauth_consents`, `oauth_refresh_tokens`, `oauth_audit_log` | Trạng thái máy chủ OAuth 2.1, đồng ý và kiểm toán cho máy khách MCP |
+| `profile_db` | `projects`, `certifications`, `languages`, `awards`, `volunteer_experiences`, `publications`, `custom_sections`, `custom_section_entries`, `profile_links`, `cv_documents`, `cv_supplements` | Các mục hồ sơ mở rộng và tổng hợp CV |
+| `app_db` | `hiring_teams`, `hiring_team_members`, `application_assignments`, `application_notes`, `note_mentions`, `pipeline_stages`, `recruiter_tasks`, `checklist_items`, `stage_checklist_templates`, `stage_checklist_template_items` | Cộng tác tuyển dụng, quy trình và theo dõi công việc |
+| `notif_db` | `email_threads`, `email_messages`, `email_attachments`, `email_outbox`, `inbound_email_receipts` | Luồng email, chống trùng thư đến và outbox bền vững |
+| `mcp_db` | `tool_audit`, `idempotency_keys` | Kiểm toán lời gọi công cụ MCP và chống trùng yêu cầu |
 
 ---
 

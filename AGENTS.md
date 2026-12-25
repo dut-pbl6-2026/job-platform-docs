@@ -17,7 +17,7 @@ Agent uses `mise exec -- dotnet ...` due to a non-interactive shell without `mis
 
 ## Scope
 
-Vietnam Job Platform (`pbl6`) — `dut-pbl6-2026` 14 multirepos: `shared auth-svc job-svc search-svc app-svc profile-svc notif-svc gateway web mobile crawler ai-svc infra docs`. No app code — docs only.
+Vietnam Job Platform (`pbl6`) — `dut-pbl6-2026` 15 multirepos: `shared auth-svc job-svc search-svc app-svc profile-svc notif-svc gateway web mobile crawler ai-svc mcp infra docs`. No app code — docs only.
 
 ## Structure
 
@@ -26,8 +26,8 @@ docs/master-plan.md          # priority + architecture + 16w roadmap + team
 docs/master-plan.vi.md       # VI mirror
 docs/api-conventions.md      # REST naming/shape/pagination/enum rules (normative) + known deviations
 docs/api-conventions.vi.md   # VI mirror
-docs/srs/en/{1..10}.md       # EN SRS
-docs/srs/vi/{1..10}.vi.md    # VI SRS
+docs/srs/en/{1..11}.md       # EN SRS
+docs/srs/vi/{1..11}.vi.md    # VI SRS
 .github/git-strategy.md      # branch/commit/PR/release
 ```
 

@@ -52,8 +52,12 @@ This appendix defines technical terms, acronyms, and domain-specific terminology
 | **JWT** | JSON Web Token – a compact, URL-safe token for securely transmitting information between parties |
 | **KRaft** | Kafka Raft – the new consensus protocol used in Kafka 4.x, replacing ZooKeeper |
 | **LTS** | Long Term Support – a release with extended support and maintenance |
+| **MCP** | Model Context Protocol – an open protocol that standardizes how AI agents discover and call tools, resources and prompts exposed by a server |
 | **Microservices** | An architectural style that structures an application as a collection of loosely coupled services |
 | **Multirepo** | A development strategy using multiple independent repositories, each containing a single project or service |
+| **OAuth 2.1** | The authorization framework used by MCP clients: authorization code with PKCE, short-lived access tokens and rotating refresh tokens |
+| **Outbox** | Transactional outbox pattern – domain changes and their events are written in one database transaction, then published reliably |
+| **PKCE** | Proof Key for Code Exchange – binds an authorization code to the client that requested it using a hashed verifier |
 | **RAG** | Retrieval-Augmented Generation – an AI technique that retrieves relevant documents to augment LLM responses |
 | **RBAC** | Role-Based Access Control – a method of restricting system access based on user roles |
 | **REST** | Representational State Transfer – an architectural style for designing networked applications |
@@ -61,6 +65,7 @@ This appendix defines technical terms, acronyms, and domain-specific terminology
 | **SPA** | Single Page Application – a web application that loads a single HTML page and dynamically updates content |
 | **TLS** | Transport Layer Security – a cryptographic protocol for secure communication over a network |
 | **TTL** | Time-To-Live – a mechanism that limits the lifespan of data in a system |
+| **Typst** | A markup-based typesetting system used to render CV documents to PDF, SVG and HTML |
 | **VM** | Virtual Machine – a software-based emulation of a physical computer |
 | **WebSocket** | A communication protocol providing full-duplex communication channels over a single TCP connection |
 | **YARP** | Yet Another Reverse Proxy – a reverse proxy library for .NET |
@@ -85,14 +90,19 @@ This appendix defines technical terms, acronyms, and domain-specific terminology
 | CI/CD | Continuous Integration / Continuous Deployment |
 | CORS | Cross-Origin Resource Sharing |
 | CRUD | Create, Read, Update, Delete |
+| DCR | Dynamic Client Registration |
 | DTO | Data Transfer Object |
 | FCM | Firebase Cloud Messaging |
 | HPA | Horizontal Pod Autoscaler |
+| ICS | iCalendar – the `.ics` calendar file format |
 | JWT | JSON Web Token |
 | K8s | Kubernetes |
 | LLM | Large Language Model |
 | LTS | Long Term Support |
+| MCP | Model Context Protocol |
+| OAuth 2.1 | OAuth Authorization Framework, version 2.1 |
 | ORM | Object-Relational Mapping |
+| PKCE | Proof Key for Code Exchange |
 | QA | Quality Assurance |
 | RAG | Retrieval-Augmented Generation |
 | RBAC | Role-Based Access Control |
@@ -270,6 +280,18 @@ This appendix provides the API specifications for all services. Complete OpenAPI
 | **AI** | `/api/ai/score-resume` | POST | Resume scoring (app-svc scoring token, or `Recruiter`/`Admin`; candidates `403`) | NICE |
 | **Crawler** | `/api/crawler/trigger` | POST | Trigger crawl manually (Admin) | MUST |
 | **Crawler** | `/api/crawler/status` | GET | Crawl status + fallback errors | MUST |
+| **MCP** | `/mcp` | POST | Streamable HTTP MCP endpoint (OAuth bearer, no Admin surface) | SHOULD |
+| **OAuth** | `/.well-known/oauth-authorization-server` | GET | Authorization-server metadata (RFC 8414) | SHOULD |
+| **OAuth** | `/oauth/register` | POST | Dynamic client registration | SHOULD |
+| **OAuth** | `/oauth/authorize`, `/oauth/token` | GET, POST | PKCE consent, code/refresh tokens, token exchange | SHOULD |
+| **CV** | `/api/cv`, `/api/cv/export` | GET, PUT | Assembled CV and PDF/JSON/Markdown export | SHOULD |
+| **CV** | `/api/cv/supplements[/{id}[/promote]]` | POST, PUT, DELETE | CV-only entries and promotion into the profile | SHOULD |
+| **Collaboration** | `/api/applications/{id}/notes|assignments|tasks` | GET, POST, PUT, DELETE | Threaded notes, assignments and tasks | SHOULD |
+| **Collaboration** | `/api/jobs/{id}/hiring-teams|pipeline-stages|checklist-templates` | GET, POST, PUT, DELETE | Hiring teams, pipeline stages and templates | SHOULD |
+| **Tasks** | `/api/tasks/mine`, `/api/checklist/{id}/toggle` | GET, PUT | Personal task queue and checklist toggling | SHOULD |
+| **Email** | `/api/notifications/email/threads[/{id}[/reply]]` | GET, POST | Inbox threads and reply | SHOULD |
+| **Email** | `/api/internal/email/inbound` | POST | Signed provider webhook | SHOULD |
+| **Interviews** | `/api/interviews[/{id}[/ics]]` | GET, POST, PUT | Interview lifecycle and `.ics` download | SHOULD |
 
 ---
 
@@ -321,6 +343,18 @@ This appendix provides the database schema for all services following the databa
 | **notifications** | id (UUID, PK), user_id, type, channel, subject, body, status, sent_at, error_message, created_at | Notification records |
 | **email_logs** | id (UUID, PK), recipient_email, subject, template_name, status, sent_at, error_message, created_at | Email delivery logs |
 | **user_preferences** | id (UUID, PK), user_id (unique), email_notifications_enabled, marketing_emails_enabled, created_at, updated_at | User notification preferences |
+
+### E.6 V2.0 Schema Additions (MCP Platform)
+
+These tables extend the databases in E.1-E.5 for the v2.0 surfaces (SRS Part 11).
+
+| Database | New tables | Purpose |
+|:---|:---|:---|
+| `auth_db` | `oauth_clients`, `oauth_authorization_codes`, `oauth_consents`, `oauth_refresh_tokens`, `oauth_audit_log` | OAuth 2.1 server state, consents and audit for MCP clients |
+| `profile_db` | `projects`, `certifications`, `languages`, `awards`, `volunteer_experiences`, `publications`, `custom_sections`, `custom_section_entries`, `profile_links`, `cv_documents`, `cv_supplements` | Extensible profile sections and the CV aggregate |
+| `app_db` | `hiring_teams`, `hiring_team_members`, `application_assignments`, `application_notes`, `note_mentions`, `pipeline_stages`, `recruiter_tasks`, `checklist_items`, `stage_checklist_templates`, `stage_checklist_template_items` | Recruiter collaboration, pipeline and task tracking |
+| `notif_db` | `email_threads`, `email_messages`, `email_attachments`, `email_outbox`, `inbound_email_receipts` | Email threads, inbound idempotency and the durable outbox |
+| `mcp_db` | `tool_audit`, `idempotency_keys` | MCP tool-call audit and request idempotency |
 
 ---
 

@@ -37,6 +37,7 @@ flowchart TB
         Profile["Dịch vụ Hồ sơ"]
         Notif["Dịch vụ Thông báo"]
         AI["Dịch vụ AI (Tùy chọn)"]
+        MCP["Dịch vụ MCP"]
     end
 
     subgraph Data["Lớp Dữ liệu"]
@@ -66,6 +67,7 @@ flowchart TB
     GW --> Profile
     GW --> Notif
     GW --> AI
+    GW --> MCP
 
     Auth --> PG
     Job --> PG
@@ -153,6 +155,7 @@ Lớp microservices chứa tất cả dịch vụ logic nghiệp vụ.
 | **Dịch vụ Tin tuyển dụng** | Quản lý tin tuyển dụng | Thao tác CRUD cho tin, quản lý danh mục | 5002 | BẮT BUỘC |
 | **Dịch vụ Tìm kiếm** | Tìm kiếm và lập chỉ mục | Lập chỉ mục Elasticsearch, truy vấn tìm kiếm, lọc | 5003 | BẮT BUỘC |
 | **Dịch vụ Ứng tuyển** | Quản lý ứng tuyển | Ứng tuyển, tải CV, theo dõi trạng thái, lịch sử | 5004 | BẮT BUỘC |
+| **Dịch vụ MCP** | Truy cập cho AI agent của ứng viên và nhà tuyển dụng | Lớp OAuth 2.1, công cụ/tài nguyên/prompt, kiểm toán; không có bề mặt Admin | 5007 | NÊN CÓ |
 | **Dịch vụ Hồ sơ** | Quản lý hồ sơ người dùng | CRUD hồ sơ, kỹ năng, kinh nghiệm, giáo dục | 5005 | BẮT BUỘC |
 | **Dịch vụ Thông báo** | Giao tiếp đi ra | Thông báo email, thông báo đẩy, thông báo trong ứng dụng | 5006 | NÊN CÓ |
 | **Dịch vụ AI** | Tính năng hỗ trợ AI (tùy chọn) | Chatbot, chấm điểm CV, gợi ý | 6000 | TỐT NÊN CÓ |

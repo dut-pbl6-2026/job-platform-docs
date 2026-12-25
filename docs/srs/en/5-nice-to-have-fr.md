@@ -630,6 +630,10 @@ Dark Mode provides a dark-themed user interface option, reducing eye strain in l
 
 ---
 
+### MCP Platform v2.0 (normative reference)
+
+The v2.0 MCP platform also covers NICE-class capabilities (AI-agent access to search, CV assistance and email drafting) and is specified normatively in [Part 11](11-mcp-platform-v2.md). Where this part and Part 11 differ for those capabilities, Part 11 wins.
+
 **End of Part 5**
 
 ---
