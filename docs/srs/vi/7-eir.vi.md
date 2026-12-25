@@ -217,6 +217,7 @@ Hệ thống tích hợp với một số dịch vụ bên ngoài. Bảng sau đ
 | **Dịch vụ Thông báo đẩy (FCM)** | Thông báo đẩy trên di động | HTTP/ REST | JSON | NÊN CÓ | Trung bình |
 | **Dịch vụ AI (OpenAI/Gemini)** | Chatbot AI và chấm điểm CV | HTTP/ REST | JSON | TỐT NÊN CÓ | Thấp (Theo tính năng) |
 | **Telegram Bot API** | Cảnh báo việc làm qua Telegram | HTTP/ Webhook | JSON | TỐT NÊN CÓ | Thấp (Theo tính năng) |
+| **Máy khách MCP (AI Agent)** | Truy cập công cụ, tài nguyên và prompt cho ứng viên và nhà tuyển dụng | JSON-RPC / Streamable HTTP + OAuth 2.1 | JSON | NÊN CÓ | Trung bình |
 | **Lưu trữ đối tượng (Cloudflare R2)** | Lưu tệp CV và ảnh đại diện | S3-compatible API | Tệp nhị phân | NÊN CÓ | Trung bình |
 | **Cơ sở dữ liệu được quản lý (Supabase)** | Cơ sở dữ liệu PostgreSQL | TCP/ PostgreSQL | SQL | BẮT BUỘC | Cao |
 | **Bộ nhớ đệm được quản lý (Upstash)** | Bộ nhớ đệm Redis | TCP/ Redis | Redis protocol | NÊN CÓ | Trung bình |

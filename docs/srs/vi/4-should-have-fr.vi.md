@@ -526,4 +526,8 @@ Giám sát cơ bản cung cấp khả năng quan sát tình trạng và hiệu n
 
 ---
 
+### Nền tảng MCP v2.0 (tham chiếu chuẩn)
+
+Các yêu cầu v2.0 đi cùng nền tảng MCP mở rộng tập NÊN CÓ này và được đặc tả chuẩn trong [Phần 11](11-mcp-platform-v2.vi.md): truy cập OAuth 2.1 cho AI agent (`MCP-AUTH`), trình tạo CV và bộ dựng Typst (`CVB`), cộng tác tuyển dụng (`COLLAB`), công việc và checklist (`TASK`), phỏng vấn (`INTV`) và hộp thư email (`EMAIL`). Khi phần này và Phần 11 khác nhau ở các tính năng đó, Phần 11 là bản chuẩn.
+
 **Hết Phần 4**

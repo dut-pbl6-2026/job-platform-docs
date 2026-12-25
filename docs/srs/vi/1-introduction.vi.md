@@ -152,4 +152,8 @@ C4Context
 
 ---
 
+### Nền tảng MCP v2.0 (tham chiếu chuẩn)
+
+Phần mở rộng v2.0 - truy cập MCP cho AI agent, trình tạo CV, cộng tác/công việc cho nhà tuyển dụng, email và phỏng vấn - được đặc tả chuẩn trong [Phần 11](11-mcp-platform-v2.vi.md). Phần này thêm dịch vụ mới (`job-platform-mcp`) và không có bề mặt MCP cho Admin.
+
 **Hết Phần 1**

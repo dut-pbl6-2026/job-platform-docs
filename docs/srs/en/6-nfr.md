@@ -227,6 +227,20 @@ The following table maps non-functional requirements to the functional requireme
 | Portability | Environment compatibility | Week 12 (Staging) | Environment testing |
 | Compliance | Audit checks, regulatory review | Week 15 (Documentation) | Self-audit, team review |
 
+### 6.x MCP Platform v2.0 Non-Functional Requirements
+
+These extend the 52 baseline NFRs for the MCP, CV builder, collaboration and email surfaces (SRS Part 11).
+
+| ID | Category | Requirement | Priority |
+|:---|:---|:---|:---|
+| MCP-NFR-01 | Security | No Admin access through MCP, enforced by the scope registry, a manifest test and middleware | MUST |
+| MCP-NFR-02 | Security | Access tokens are audience-bound to the MCP resource; refresh tokens rotate with reuse detection | MUST |
+| MCP-NFR-03 | Performance | MCP read tools p95 < 500 ms; CV PDF rendering p95 < 10 s with progress | SHOULD |
+| MCP-NFR-04 | Security | Typst runs with no network, a confined root, curated fonts, a timeout and size limits | MUST |
+| MCP-NFR-05 | Privacy | CV files and email bodies are private to their owner/thread participants; email bodies expire after one year | MUST |
+| MCP-NFR-06 | Observability | Every MCP tool call is audited (caller, client, tool, redacted arguments hash, status, duration) | MUST |
+| MCP-NFR-07 | Maintainability | Coverage stays above 70% per repository; English and Vietnamese SRS mirrors change together | MUST |
+
 ---
 
 **End of Part 6**

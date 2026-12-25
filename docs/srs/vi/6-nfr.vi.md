@@ -227,6 +227,20 @@ Bảng sau ánh xạ các yêu cầu phi chức năng đến các yêu cầu ch�
 | Tính di động | Tương thích môi trường | Tuần 12 (Staging) | Kiểm thử môi trường |
 | Tuân thủ | Kiểm tra tuân thủ, rà soát quy định | Tuần 15 (Tài liệu) | Tự kiểm tra, rà soát nhóm |
 
+### 6.x Yêu cầu phi chức năng Nền tảng MCP v2.0
+
+Các yêu cầu này mở rộng 52 NFR gốc cho các bề mặt MCP, trình tạo CV, cộng tác và email (SRS Phần 11).
+
+| ID | Nhóm | Yêu cầu | Ưu tiên |
+|:---|:---|:---|:---|
+| MCP-NFR-01 | Bảo mật | Không có quyền Admin qua MCP, được đảm bảo bởi sổ scope, kiểm thử manifest và middleware | BẮT BUỘC |
+| MCP-NFR-02 | Bảo mật | Access token ràng buộc audience với tài nguyên MCP; refresh token luân chuyển có phát hiện dùng lại | BẮT BUỘC |
+| MCP-NFR-03 | Hiệu năng | Công cụ đọc MCP p95 < 500 ms; dựng PDF CV p95 < 10 s có báo tiến độ | NÊN CÓ |
+| MCP-NFR-04 | Bảo mật | Typst chạy không có mạng, gốc bị giới hạn, phông chữ chọn lọc, có thời gian chờ và giới hạn kích thước | BẮT BUỘC |
+| MCP-NFR-05 | Riêng tư | Tệp CV và nội dung email riêng tư với chủ sở hữu/người tham gia luồng; nội dung email hết hạn sau một năm | BẮT BUỘC |
+| MCP-NFR-06 | Khả năng quan sát | Mọi lần gọi công cụ MCP đều được kiểm toán (người gọi, máy khách, công cụ, băm tham số đã lọc, trạng thái, thời lượng) | BẮT BUỘC |
+| MCP-NFR-07 | Khả năng bảo trì | Độ phủ giữ trên 70% mỗi kho mã; bản SRS tiếng Anh và tiếng Việt thay đổi cùng nhau | BẮT BUỘC |
+
 ---
 
 **Hết Phần 6**

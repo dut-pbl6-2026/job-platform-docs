@@ -168,3 +168,18 @@ Implementation that does **not** yet follow this document. Clients handle each o
 **Specified but not implemented yet** (features, not deviations): `GET /api/search/skills`, `GET /api/search/locations`, search facets, admin role change, `POST /api/admin/categories`, in-app notifications (`/api/notifications`, devices, read state), WebSocket `/ws/notifications`. Clients must show these as unavailable and must not simulate them outside development mocks.
 
 AI chat (`/api/ai/chat`, `/api/ai/session*`) is implemented in `ai-svc` (rule-based templates, no LLM) but **not exposed by any client** since 2026-11-16; web and mobile must not surface it.
+
+---
+
+## MCP Tool Conventions (v2.0)
+
+The MCP surface (`job-platform-mcp`, SRS Part 11) follows these rules:
+
+- **Tool names**: `snake_case`, domain-prefixed (`profile_get`, `email_reply`, `recruiter_task_create`). The manifest is the single source; a reflection test keeps it in sync with the tool attributes.
+- **Authorization**: every tool declares one resource scope and a role list. The server enforces scope, role ceiling and an Admin deny; no Admin tool or Admin route may exist.
+- **Downstream paths**: manifest paths are templates (`/api/applications/{applicationId}`) and must match a gateway route. The gateway snapshot test fails when a tool targets an unknown or Admin route.
+- **Results**: tools return the downstream JSON unchanged (structured content); errors are MCP tool errors (`isError: true`) with a machine-readable reason, never a stack trace or PII.
+- **Destructive actions**: send, apply, status change and delete tools confirm through elicitation first.
+- **Resources and prompts**: resource URIs use the `jobplatform:` scheme; prompts take only primitive arguments; both are catalogued and scope-checked like tools.
+
+Internal webhooks (`/api/internal/*`) are service-to-service only and are never MCP tools.

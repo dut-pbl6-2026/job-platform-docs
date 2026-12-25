@@ -685,4 +685,8 @@ flowchart TB
 
 ---
 
+### Nền tảng MCP v2.0 (tham chiếu chuẩn)
+
+Nền tảng MCP v2.0 mở rộng tập BẮT BUỘC này với truy cập AI agent, trình tạo CV, cộng tác, công việc, email và phỏng vấn, được đặc tả chuẩn trong [Phần 11](11-mcp-platform-v2.vi.md). Các yêu cầu BẮT BUỘC v1 trong phần này vẫn có hiệu lực; khi phần này và Phần 11 khác nhau ở các tính năng đó, Phần 11 là bản chuẩn.
+
 **Hết Phần 3**

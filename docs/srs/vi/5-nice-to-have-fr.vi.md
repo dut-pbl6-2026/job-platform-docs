@@ -630,4 +630,8 @@ Chế độ tối cung cấp tùy chọn giao diện người dùng với nền 
 
 ---
 
+### Nền tảng MCP v2.0 (tham chiếu chuẩn)
+
+Nền tảng MCP v2.0 cũng bao phủ các khả năng mức TỐT NÊN CÓ (AI agent truy cập tìm kiếm, hỗ trợ CV và soạn email) và được đặc tả chuẩn trong [Phần 11](11-mcp-platform-v2.vi.md). Khi phần này và Phần 11 khác nhau ở các khả năng đó, Phần 11 là bản chuẩn.
+
 **Hết Phần 5**

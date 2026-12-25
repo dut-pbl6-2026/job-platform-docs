@@ -125,6 +125,7 @@ Các repository sau đây phải được tạo:
 | `job-platform-ai-svc` | Trợ lý AI và Chấm điểm CV (Tùy chọn) | Python FastAPI |
 | `job-platform-infra` | Docker Compose, Kubernetes Manifests, Scripts triển khai | YAML / Shell |
 | `job-platform-docs` | Kế hoạch tổng thể, SRS (EN/VI), chiến lược Git, quản trị dự án và mẫu tài liệu | Markdown |
+| `job-platform-mcp` | Máy chủ MCP: lớp OAuth 2.1, công cụ/tài nguyên/prompt, kiểm toán (SRS Phần 11) | .NET Web API (MCP C# SDK) |
 
 **Quản lý thư viện dùng chung:**
 Vì không thể tham chiếu thư mục trực tiếp (`../shared/`) giữa các repository khác nhau, repository `job-platform-shared` phải được xây dựng và xuất bản dưới dạng gói NuGet lên một feed riêng tư (ví dụ: GitHub Packages, Azure Artifacts, hoặc NuGet.org). Tất cả các microservice phải tham chiếu gói này thông qua `<PackageReference>` trong file .csproj.
@@ -499,6 +500,34 @@ Vì không thể tham chiếu thư mục trực tiếp (`../shared/`) giữa cá
 
 ---
 
+---
+
+## 8. MỞ RỘNG V2.0 - NỀN TẢNG MCP, TRÌNH TẠO CV VÀ CỘNG TÁC
+
+**Tham chiếu:** SRS Phần 11 (EN: `docs/srs/en/11-mcp-platform-v2.md`, VI: `docs/srs/vi/11-mcp-platform-v2.vi.md`). Ưu tiên: NÊN CÓ cho tính năng sản phẩm, BẮT BUỘC PHẢI CÓ cho các dòng bảo mật (không có MCP cho Admin, ràng buộc audience của token, CV và email riêng tư).
+
+**Kho mã mới:** `job-platform-mcp` (cổng 5007), cùng thay đổi ở auth, profile, app, notif, gateway, web, shared và infra.
+
+| Giai đoạn | Sản phẩm | Điều kiện hoàn thành |
+|:---|:---|:---|
+| F0 | Hợp đồng, kho mã mới, mục compose | MCP Inspector kết nối được |
+| F1 | Máy chủ uỷ quyền OAuth 2.1 + lớp MCP | AI agent bên ngoài đăng nhập và gọi được công cụ đọc |
+| F2 | Các mục hồ sơ + tổng hợp CV/phần bổ sung | Hợp đồng JSON của CV được chốt |
+| F3 | Bộ dựng Typst, 3 bố cục x VI/EN, PDF/JSON/Markdown | Bản dựng chuẩn và kiểm thử sandbox đạt |
+| F4 | Trình tạo CV trên web | Ứng viên hoàn thành CV trên trình duyệt |
+| F5 | Lõi cộng tác | Hai nhà tuyển dụng cùng xử lý một đơn |
+| F6 | Công việc và checklist | Đổi bước tự tạo công việc |
+| F7 | Phỏng vấn: ICS, đổi lịch, múi giờ | Toàn bộ vòng đời hoạt động |
+| F8 | Hộp thư đi/đến | Ứng viên trả lời qua email |
+| F9 | Đầy đủ tính năng MCP | Kiểm thử đồng bộ: không thiếu tuyến không-admin, không có công cụ Admin |
+| F10 | Gia cố, đồng bộ SRS EN/VI, demo | Bộ kiểm thử chấp nhận đạt |
+
+**Loại trừ rõ ràng:** không có MCP cho Admin.
+
+**Quy tắc giao hàng:** một commit squash cho mỗi giai đoạn mỗi kho mã, mỗi commit chạy được hoàn chỉnh (build, test, compose, migration lên/xuống), gắn thẻ `phase/Fx-<repo>`.
+
+---
+
 **Ngày bắt đầu:** 17 tháng 8 năm 2026 (Thứ Hai)
 **Ngày kết thúc:** 6 tháng 12 năm 2026 (Chủ Nhật)
-**Phiên bản:** 4.0
+**Phiên bản:** 5.0

@@ -526,6 +526,10 @@ Basic Monitoring provides visibility into system health and performance. It incl
 
 ---
 
+### MCP Platform v2.0 (normative reference)
+
+The v2.0 requirements introduced with the MCP platform extend this SHOULD HAVE set and are specified normatively in [Part 11](11-mcp-platform-v2.md): OAuth 2.1 access for AI agents (`MCP-AUTH`), the CV builder and Typst renderer (`CVB`), recruiter collaboration (`COLLAB`), tasks and checklists (`TASK`), interviews (`INTV`) and the email inbox/outbox (`EMAIL`). Where this part and Part 11 differ for those features, Part 11 wins.
+
 **End of Part 4**
 
 ---

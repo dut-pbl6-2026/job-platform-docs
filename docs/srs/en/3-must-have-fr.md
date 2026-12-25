@@ -685,6 +685,10 @@ flowchart TB
 
 ---
 
+### MCP Platform v2.0 (normative reference)
+
+The v2.0 MCP platform extends this MUST HAVE set with agent access, the CV builder, collaboration, tasks, email and interviews, specified normatively in [Part 11](11-mcp-platform-v2.md). The v1 MUST requirements in this part remain in force; where this part and Part 11 differ for those features, Part 11 wins.
+
 **End of Part 3**
 
 ---

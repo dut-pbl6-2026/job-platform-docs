@@ -168,3 +168,18 @@ Những phần triển khai **chưa** theo tài liệu này. Client xử lý t�
 **Đã đặc tả nhưng chưa triển khai** (là tính năng còn thiếu, không phải điểm lệch): `GET /api/search/skills`, `GET /api/search/locations`, facet tìm kiếm, đổi vai trò người dùng ở trang quản trị, `POST /api/admin/categories`, thông báo trong ứng dụng (`/api/notifications`, đăng ký thiết bị, trạng thái đã đọc), WebSocket `/ws/notifications`. Client phải hiển thị các tính năng này là chưa khả dụng và không được giả lập ngoài mock khi phát triển.
 
 Chat AI (`/api/ai/chat`, `/api/ai/session*`) đã được triển khai trong `ai-svc` (mẫu theo quy tắc, không LLM) nhưng **không còn client nào hiển thị** từ 16/11/2026; web và mobile không được đưa trở lại giao diện.
+
+---
+
+## Quy ước công cụ MCP (v2.0)
+
+Bề mặt MCP (`job-platform-mcp`, SRS Phần 11) tuân theo các quy tắc sau:
+
+- **Tên công cụ**: `snake_case`, có tiền tố miền (`profile_get`, `email_reply`, `recruiter_task_create`). Manifest là nguồn duy nhất; một kiểm thử reflection giữ nó đồng bộ với các attribute.
+- **Uỷ quyền**: mỗi công cụ khai báo một scope tài nguyên và danh sách vai trò. Máy chủ áp scope, trần vai trò và từ chối Admin; không được tồn tại công cụ hay tuyến Admin.
+- **Đường dẫn hạ nguồn**: đường dẫn trong manifest là mẫu (`/api/applications/{applicationId}`) và phải khớp một tuyến của gateway. Kiểm thử snapshot gateway thất bại khi công cụ trỏ tới tuyến lạ hoặc tuyến Admin.
+- **Kết quả**: công cụ trả nguyên JSON của dịch vụ hạ nguồn (nội dung có cấu trúc); lỗi là lỗi công cụ MCP (`isError: true`) kèm lý do máy đọc được, không bao giờ chứa stack trace hay PII.
+- **Thao tác phá huỷ**: các công cụ gửi, ứng tuyển, đổi trạng thái và xoá phải xác nhận qua elicitation trước.
+- **Tài nguyên và prompt**: URI tài nguyên dùng scheme `jobplatform:`; prompt chỉ nhận tham số nguyên thuỷ; cả hai đều có danh mục và được kiểm tra scope như công cụ.
+
+Webhook nội bộ (`/api/internal/*`) chỉ dành cho dịch vụ với dịch vụ và không bao giờ là công cụ MCP.

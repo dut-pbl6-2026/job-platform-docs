@@ -37,6 +37,7 @@ flowchart TB
         Profile["Profile Service"]
         Notif["Notification Service"]
         AI["AI Service (Optional)"]
+        MCP["MCP Service"]
     end
 
     subgraph Data["Data Layer"]
@@ -66,6 +67,7 @@ flowchart TB
     GW --> Profile
     GW --> Notif
     GW --> AI
+    GW --> MCP
 
     Auth --> PG
     Job --> PG
@@ -153,6 +155,7 @@ The microservices layer contains all business logic services.
 | **Job Service** | Job posting management | CRUD operations for jobs, category management | 5002 | MUST |
 | **Search Service** | Job search and indexing | Elasticsearch indexing, search queries, filtering | 5003 | MUST |
 | **Application Service** | Job application management | Apply, CV upload, status tracking, history | 5004 | MUST |
+| **MCP Service** | AI agent access for candidates and recruiters | OAuth 2.1 edge, tools/resources/prompts, audit; no Admin surface | 5007 | SHOULD |
 | **Profile Service** | User profile management | Profile CRUD, skills, experience, education | 5005 | MUST |
 | **Notification Service** | Outbound communications | Email notifications, push notifications, in-app notifications | 5006 | SHOULD |
 | **AI Service** | AI-powered features (optional) | Chatbot, resume scoring, recommendations | 6000 | NICE |

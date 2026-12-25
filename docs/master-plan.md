@@ -127,6 +127,7 @@ The project must be implemented across **multiple repositories**, potentially di
 | `job-platform-ai-svc` | AI Copilot & Resume Scoring (Optional) | Python FastAPI |
 | `job-platform-infra` | Docker Compose, Kubernetes Manifests, Deployment Scripts | YAML / Shell |
 | `job-platform-docs` | Master plan, SRS (EN/VI), Git strategy, project governance, and templates | Markdown |
+| `job-platform-mcp` | MCP server: OAuth 2.1 edge, tools/resources/prompts, audit (SRS Part 11) | .NET Web API (MCP C# SDK) |
 
 **Shared Library Management:**
 Since direct folder references (`../shared/`) are not possible across repositories, the `job-platform-shared` repository must be built and published as a **NuGet package** to a private feed (e.g., GitHub Packages, Azure Artifacts, or NuGet.org). All microservices must reference this package via `PackageReference` in their `.csproj` files.
@@ -502,6 +503,34 @@ Since direct folder references (`../shared/`) are not possible across repositori
 
 ---
 
+---
+
+## 8. V2.0 EXTENSION - MCP PLATFORM, CV BUILDER AND COLLABORATION
+
+**Reference:** SRS Part 11 (EN: `docs/srs/en/11-mcp-platform-v2.md`, VI: `docs/srs/vi/11-mcp-platform-v2.vi.md`). Priority: SHOULD HAVE for product features, MUST HAVE for the security rows (no Admin MCP, token audience, private CV and email).
+
+**New repository:** `job-platform-mcp` (port 5007), plus changes in auth, profile, app, notif, gateway, web, shared and infra.
+
+| Phase | Deliverable | Exit criteria |
+|:---|:---|:---|
+| F0 | Contracts, new repository, compose entry | MCP Inspector connects |
+| F1 | OAuth 2.1 authorization server + MCP edge | An external agent logs in and calls a read tool |
+| F2 | Profile sections + CV aggregate/supplement | CV JSON contract frozen |
+| F3 | Typst renderer, 3 layouts x VI/EN, PDF/JSON/Markdown | Golden renders and sandbox tests pass |
+| F4 | Web CV builder | A candidate completes a CV in the browser |
+| F5 | Collaboration core | Two recruiters work one application |
+| F6 | Tasks and checklists | A stage change auto-creates tasks |
+| F7 | Interviews: ICS, reschedule, timezone | Full lifecycle works |
+| F8 | Email inbox/outbox | A candidate replies by email |
+| F9 | Full MCP parity | Parity test: zero missing non-admin routes, zero Admin tools |
+| F10 | Hardening, SRS EN/VI sync, demo | Acceptance suite green |
+
+**Explicit exclusion:** no Admin MCP.
+
+**Delivery rule:** one squash commit per phase per repository, each commit fully runnable (build, tests, compose, migration up/down), tagged `phase/Fx-<repo>`.
+
+---
+
 **Start Date:** August 17, 2026 (Monday)
 **End Date:** December 6, 2026 (Sunday)
-**Version:** 4.0
+**Version:** 5.0
