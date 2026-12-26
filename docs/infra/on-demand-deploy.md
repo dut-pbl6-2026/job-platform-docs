@@ -1,7 +1,7 @@
 # On-demand demo deployment (Azure)
 
 > **Status:** Draft · **Mirror:** [`on-demand-deploy.vi.md`](on-demand-deploy.vi.md)
-> **Owner:** `job-platform-infra` (`scripts/stack.sh`, `terraform/`)
+> **Owner:** `job-platform-infra` (`scripts/deploy/stack.sh`, `terraform/`)
 > **Runbook:** `job-platform-infra/docs/azure-on-demand.md`
 
 ## 1. Why the stack is not always on
@@ -28,22 +28,22 @@ demo. Removing it is a separate, explicit action (`stack.sh destroy`).
 | `gh` | `mise install` | read GHCR image tags |
 | Docker + compose | system | build images locally, or run compose on any host |
 
-`scripts/preflight.sh` checks all of them read-only and prints how to fix each missing item. Cloudflare
-is optional: only an `A` record is needed, managed with `scripts/cloudflare-dns.sh` and a
+`scripts/deploy/preflight.sh` checks all of them read-only and prints how to fix each missing item. Cloudflare
+is optional: only an `A` record is needed, managed with `scripts/deploy/cloudflare-dns.sh` and a
 `Zone:DNS:Edit` token. wrangler (Workers/Pages) is not used.
 
 ## 3. First deployment
 
 ```bash
 az login
-scripts/preflight.sh
+scripts/deploy/preflight.sh
 
 # Creates RG, VNet/NSG, static IP + DNS label, VM (Docker via cloud-init). No auto-shutdown.
 # Writes envs/azure.local, generates envs/.env.prod, upserts DNS, then deallocates the VM.
-scripts/stack.sh bootstrap --domain demo.example.com
+scripts/deploy/stack.sh bootstrap --domain demo.example.com
 
-scripts/stack.sh up     # boot, pull, migrate, health, public smoke
-scripts/stack.sh        # status: state, URL, image tags, cost
+scripts/deploy/stack.sh up     # boot, pull, migrate, health, public smoke
+scripts/deploy/stack.sh        # status: state, URL, image tags, cost
 ```
 
 `bootstrap` asks for a confirmation (it creates billable resources). Pass `--admin-cidr <ip>/32` to
@@ -56,8 +56,8 @@ with an example password. SMTP without real credentials starts but sends nothing
 ## 4. Every demo, afterwards
 
 ```bash
-scripts/stack.sh up        # ~3–5 minutes
-scripts/stack.sh down      # deallocate, data stays
+scripts/deploy/stack.sh up        # ~3–5 minutes
+scripts/deploy/stack.sh down      # deallocate, data stays
 ```
 
 | Convenience | Effect |
@@ -81,10 +81,10 @@ The demo mailbox is Gmail, so the credential is a **Google App Password**: Googl
 history.
 
 ```bash
-scripts/gcloud-smtp.sh guide                                  # App Password steps (manual, 2-Step Verification)
-scripts/gcloud-smtp.sh bootstrap --enable-api --user you@gmail.com --from you@gmail.com
-scripts/gcloud-smtp.sh pull                                   # writes SMTP_* into envs/.env.prod
-scripts/gcloud-smtp.sh test --to you@gmail.com                # logs in and sends one message
+scripts/deploy/gcloud-smtp.sh guide                                  # App Password steps (manual, 2-Step Verification)
+scripts/deploy/gcloud-smtp.sh bootstrap --enable-api --user you@gmail.com --from you@gmail.com
+scripts/deploy/gcloud-smtp.sh pull                                   # writes SMTP_* into envs/.env.prod
+scripts/deploy/gcloud-smtp.sh test --to you@gmail.com                # logs in and sends one message
 ```
 
 `prod-env.sh --smtp-gcloud` chains the pull while generating the env file, and `check` is read-only
@@ -96,7 +96,7 @@ credentials the stack starts and logs a send failure per message; it does not re
 ## 5. Images and versions
 
 Each repository publishes its own image with its own tag shape (`<sha>`, `sha-<short>`,
-`<sha>-type-raw`), so **one tag does not exist for the whole stack**. `scripts/pin-images.sh` reads
+`<sha>-type-raw`), so **one tag does not exist for the whole stack**. `scripts/deploy/pin-images.sh` reads
 the newest tagged version of every package from GHCR and writes `AUTH_TAG … WEB_TAG` into
 `envs/.env.prod`; compose gives those keys precedence over `IMAGE_TAG`. `stack.sh up` runs it
 automatically and never pins `latest`, so two `up` runs without new images restart the same build.

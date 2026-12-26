@@ -133,8 +133,8 @@ Các chiến lược sau giữ hạ tầng nằm trong tín dụng Azure for Stu
 
 | Chiến lược | Mô tả | Triển khai |
 |:-----------|:------|:-----------|
-| **Một VM theo nhu cầu** | Một VM Azure chạy toàn bộ stack compose; chỉ bật khi kiểm thử, deallocate sau đó (deallocate = chỉ tốn chi phí đĩa + IP tĩnh) | `scripts/stack.sh up` / `down`; tự động tắt tùy chọn `up --hours N` |
-| **Luân phiên tín dụng sinh viên** | Dùng tín dụng Azure for Students (3 tài khoản x $100, không gộp chung); chuyển sang subscription tiếp theo khi sắp hết | `AZURE_SUBSCRIPTION_ID` + chạy lại `scripts/azure-provision.sh` |
+| **Một VM theo nhu cầu** | Một VM Azure chạy toàn bộ stack compose; chỉ bật khi kiểm thử, deallocate sau đó (deallocate = chỉ tốn chi phí đĩa + IP tĩnh) | `scripts/deploy/stack.sh up` / `down`; tự động tắt tùy chọn `up --hours N` |
+| **Luân phiên tín dụng sinh viên** | Dùng tín dụng Azure for Students (3 tài khoản x $100, không gộp chung); chuyển sang subscription tiếp theo khi sắp hết | `AZURE_SUBSCRIPTION_ID` + chạy lại `scripts/deploy/azure-provision.sh` |
 | **Tận dụng Gói miễn phí** | Dùng gói Always Free cho các dịch vụ ngoài stack compose | Cloudflare R2, GHCR, GitHub Actions, Grafana Cloud (Supabase, Upstash, Bonsai giữ làm phương án thay thế) |
 | **Tránh chi phí Egress** | Sử dụng dịch vụ có chuyển dữ liệu miễn phí | Cloudflare R2 cung cấp egress miễn phí |
 | **Quản lý chi phí API AI** | Sử dụng nhà cung cấp LLM gói miễn phí một cách chiến lược | Gemini cho yêu cầu số lượng lớn, tín dụng OpenAI cho tạo mẫu |
@@ -247,27 +247,27 @@ flowchart TB
 | 1 | Xây dựng tất cả dịch vụ và ứng dụng | CI/CD (GitHub Actions) | Tất cả bản xây dựng thành công |
 | 2 | Chạy tất cả kiểm thử tự động (phân tích SonarCloud tùy chọn) | CI/CD (GitHub Actions) | Tất cả kiểm thử thành công |
 | 3 | Đóng gói hình ảnh Docker và đẩy lên GHCR | CI/CD (GitHub Actions) | Hình ảnh được đẩy thành công |
-| 4 | Bật VM và triển khai: `scripts/stack.sh up` (bật VM, ghim image, đồng bộ compose và env, kéo image, `up -d --wait`) | TM1 | Các container khỏe |
+| 4 | Bật VM và triển khai: `scripts/deploy/stack.sh up` (bật VM, ghim image, đồng bộ compose và env, kéo image, `up -d --wait`) | TM1 | Các container khỏe |
 | 5 | Chạy kiểm thử khói (`/health` qua gateway, `/health/ready` từng dịch vụ) | Tất cả | Các điểm cuối chính phản hồi |
 | 6 | Mời người dùng kiểm thử | Tất cả | Người dùng truy cập được môi trường |
 | 7 | Thu thập và xử lý phản hồi | Tất cả | Các vấn đề được giải quyết |
-| 8 | Deallocate: `scripts/stack.sh down` | TM1 | VM đã deallocate (chỉ tốn chi phí đĩa + IP tĩnh) |
+| 8 | Deallocate: `scripts/deploy/stack.sh down` | TM1 | VM đã deallocate (chỉ tốn chi phí đĩa + IP tĩnh) |
 
-VM được tạo một lần bằng Terraform (`terraform/`, xem 9.7.4; `scripts/azure-provision.sh` vẫn còn làm phương án dự phòng). Cả hai script đều hỗ trợ `--dry-run`.
+VM được tạo một lần bằng Terraform (`terraform/`, xem 9.7.4; `scripts/deploy/azure-provision.sh` vẫn còn làm phương án dự phòng). Cả hai script đều hỗ trợ `--dry-run`.
 
 #### 9.7.2 Rollback và quản lý tín dụng
 
 | Bước | Hành động | Người phụ trách | Xác nhận |
 |:-----|:----------|:---------------|:---------|
-| 1 | Rollback về tag image trước đó: `scripts/deploy.sh --tag <previous-sha> azure rollback` | TM1 | Phiên bản trước hoạt động tốt |
+| 1 | Rollback về tag image trước đó: `scripts/deploy/deploy.sh --tag <previous-sha> azure rollback` | TM1 | Phiên bản trước hoạt động tốt |
 | 2 | Không bao giờ xóa volume (`docker compose down -v`) | TM1 | Dữ liệu được giữ qua các phiên |
-| 3 | Luôn deallocate sau khi kiểm thử; kiểm tra `scripts/stack.sh status` | TM1 | VM không chạy nhàn rỗi |
+| 3 | Luôn deallocate sau khi kiểm thử; kiểm tra `scripts/deploy/stack.sh status` | TM1 | VM không chạy nhàn rỗi |
 | 4 | Khi tín dụng sắp hết, chuyển sang subscription sinh viên tiếp theo và provision lại | TM1 | VM mới chạy; dữ liệu được seed lại |
 | 5 | Cập nhật tài liệu | Tất cả | Tài liệu phản ánh môi trường |
 
 #### 9.7.3 Đường ống triển khai
 
-Không có triển khai tự động: CI chỉ build, test và đẩy image lên GHCR; mọi lần deploy (`scripts/stack.sh`) và mọi `terraform apply` đều được chạy thủ công. Sơ đồ thể hiện luồng thủ công.
+Không có triển khai tự động: CI chỉ build, test và đẩy image lên GHCR; mọi lần deploy (`scripts/deploy/stack.sh`) và mọi `terraform apply` đều được chạy thủ công. Sơ đồ thể hiện luồng thủ công.
 
 ```mermaid
 flowchart LR
@@ -290,7 +290,7 @@ flowchart LR
 | `terraform/` (`azurerm ~> 4`, ghim phiên bản) | Resource group, VNet/subnet, NSG (SSH giới hạn theo `admin_cidr`; 80, 443 và cổng gateway tùy chọn), IP công khai tĩnh SKU Standard kèm DNS label, NIC, VM Ubuntu 24.04 (`Standard_B2s_v2`, StandardSSD 64 GB, cloud-init cài Docker + compose plugin) và lịch tắt VM tùy chọn (mặc định tắt; 15:00 UTC = 22:00 giờ Việt Nam khi bật) |
 | Một workspace cho mỗi subscription | `envs/sub1\|sub2\|sub3.tfvars`, mỗi subscription một workspace/state Terraform; backend `azurerm` từ xa tùy chọn; tfstate và tfvars không được commit. Chuyển sang subscription sinh viên tiếp theo = workspace mới + `apply` |
 
-`scripts/azure-provision.sh` chỉ được giữ làm phương án dự phòng không dùng Terraform.
+`scripts/deploy/azure-provision.sh` chỉ được giữ làm phương án dự phòng không dùng Terraform.
 
 ---
 
@@ -329,7 +329,7 @@ flowchart LR
 | Tài nguyên | Chỉ số | Ngưỡng cảnh báo | Hành động |
 |:-----------|:-------|:-----------------|:----------|
 | **Tín dụng Azure** | Tín dụng còn lại của từng subscription sinh viên | Sắp hết (kiểm tra Azure Cost Management) | Chuyển sang subscription tiếp theo |
-| **VM Azure** | Trạng thái nguồn | Đang chạy khi không ai kiểm thử | Chạy `scripts/stack.sh down` |
+| **VM Azure** | Trạng thái nguồn | Đang chạy khi không ai kiểm thử | Chạy `scripts/deploy/stack.sh down` |
 | **Supabase** (nếu dùng) | Sử dụng lưu trữ | > 400 MB | Lưu trữ dữ liệu cũ |
 | **Supabase** (nếu dùng) | Kết nối cơ sở dữ liệu | > 15 | Tăng giới hạn nhóm |
 | **Upstash** (nếu dùng) | Lệnh/ngày | > 8.000 | Tối ưu chiến lược đệm |
@@ -346,7 +346,7 @@ flowchart LR
 |:-------|:---------|:---------|:----------------------|
 | **Cạn kiệt tài nguyên gói miễn phí** | Trung bình | Cao | Giám sát chỉ số sử dụng; nâng cấp chỉ khi cần thiết |
 | **Cạn kiệt tín dụng Azure** | Trung bình | Cao | Deallocate VM sau mỗi phiên; tự động tắt tùy chọn (`up --hours N`); chuyển sang subscription sinh viên tiếp theo (3 x $100, không gộp chung); dữ liệu không được di chuyển và phải seed lại |
-| **VM bị bỏ chạy** | Trung bình | Trung bình | `scripts/stack.sh down`; kiểm tra `scripts/stack.sh status`; tắt hệ điều hành bên trong VM không dừng tính phí |
+| **VM bị bỏ chạy** | Trung bình | Trung bình | `scripts/deploy/stack.sh down`; kiểm tra `scripts/deploy/stack.sh status`; tắt hệ điều hành bên trong VM không dừng tính phí |
 | **Hạn chế của subscription sinh viên** (khu vực/SKU/quota) | Trung bình | Trung bình | Kiểm tra `az vm list-skus` / `az vm list-usage` trước; khu vực và kích thước là tham số của script provision |
 | **Giới hạn tốc độ API (dịch vụ AI)** | Trung bình | Thấp | Triển khai đệm và giới hạn tốc độ; sử dụng Gemini cho yêu cầu số lượng lớn |
 | **Lưu trữ dữ liệu khi khởi động lại dịch vụ** | Thấp | Cao | Dữ liệu nằm trên đĩa VM (Docker volume) và còn nguyên sau khi deallocate; không bao giờ `down -v`; môi trường kiểm thử không có sao lưu của dịch vụ được quản lý |

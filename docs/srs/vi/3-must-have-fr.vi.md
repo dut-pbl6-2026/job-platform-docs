@@ -617,9 +617,9 @@ Vì dự án sử dụng kiến trúc đa repo (multirepo), các đường ống
 | 4 | Xây dựng hình ảnh Docker | Hình ảnh được tạo thành công |
 | 5 | Đẩy lên container registry (GHCR) qua `publish-image.yml` | Hình ảnh được đẩy |
 
-**Kích hoạt:** Mỗi lần đẩy lên nhánh `main`. **Không có triển khai tự động**: CI của từng repo chỉ build, test và đẩy image lên GHCR. Việc triển khai lên VM kiểm thử Azure (và `terraform apply`) chỉ thực hiện thủ công bằng `scripts/stack.sh` (xem Phần 9, 9.7.4).
+**Kích hoạt:** Mỗi lần đẩy lên nhánh `main`. **Không có triển khai tự động**: CI của từng repo chỉ build, test và đẩy image lên GHCR. Việc triển khai lên VM kiểm thử Azure (và `terraform apply`) chỉ thực hiện thủ công bằng `scripts/deploy/stack.sh` (xem Phần 9, 9.7.4).
 
-**Phân tích SonarCloud tùy chọn (PBL6-50):** `ci.yml` của mỗi repo .NET build và test; một job SonarCloud bổ sung (`dotnet-sonarscanner` begin/end quanh build và test, kèm coverage opencover) **chỉ chạy khi tồn tại secret `SONAR_TOKEN`** và bị bỏ qua nếu không (kể cả PR từ fork). Project key `dut-pbl6-2026_<repo>`, tổ chức `dut-pbl6-2026`, có thể ghi đè bằng biến repo `SONAR_PROJECT_KEY` / `SONAR_ORGANIZATION`. Repo `job-platform-infra` không có workflow CI. Triển khai là thủ công: `scripts/stack.sh` up/down/status và `terraform apply` (xem 9.7.4). Mỗi repo dịch vụ đẩy image GHCR qua `publish-image.yml` (PBL6-84; tag SHA đầy đủ + `latest`).
+**Phân tích SonarCloud tùy chọn (PBL6-50):** `ci.yml` của mỗi repo .NET build và test; một job SonarCloud bổ sung (`dotnet-sonarscanner` begin/end quanh build và test, kèm coverage opencover) **chỉ chạy khi tồn tại secret `SONAR_TOKEN`** và bị bỏ qua nếu không (kể cả PR từ fork). Project key `dut-pbl6-2026_<repo>`, tổ chức `dut-pbl6-2026`, có thể ghi đè bằng biến repo `SONAR_PROJECT_KEY` / `SONAR_ORGANIZATION`. Repo `job-platform-infra` không có workflow CI. Triển khai là thủ công: `scripts/deploy/stack.sh` up/down/status và `terraform apply` (xem 9.7.4). Mỗi repo dịch vụ đẩy image GHCR qua `publish-image.yml` (PBL6-84; tag SHA đầy đủ + `latest`).
 
 #### 3.13.3. Quản lý phụ thuộc giữa các Repo
 

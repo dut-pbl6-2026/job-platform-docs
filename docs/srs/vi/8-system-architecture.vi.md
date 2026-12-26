@@ -382,7 +382,7 @@ flowchart TB
 **Đặc điểm:**
 - Triển khai lên Microsoft Azure (tín dụng Azure for Students): MỘT VM Linux (ví dụ `Standard_B2s_v2`, 8 GB) chạy toàn bộ `docker-compose.prod.yml` từ image GHCR (xem Phần 9, 9.6.1)
 - PostgreSQL, Redis, Elasticsearch và Kafka do stack compose tự lưu trữ trên VM; chỉ Caddy được publish (gateway và web nằm sau nó)
-- Chỉ bật khi kiểm thử (`scripts/stack.sh up`) và deallocate sau đó (`stack.sh down`)
+- Chỉ bật khi kiểm thử (`scripts/deploy/stack.sh up`) và deallocate sau đó (`stack.sh down`)
 - Được sử dụng cho kiểm thử và xác nhận người dùng
 
 #### 8.6.3 Môi trường Sản phẩm / Demo (VM Azure)
@@ -401,8 +401,8 @@ flowchart TB
 **Đặc điểm:**
 - Cùng stack compose một VM như 8.6.2; không tự động mở rộng (chỉ đổi kích thước VM)
 - Health check (`/health`, `/health/ready`) và log JSON có cấu trúc (xem 8.6.5)
-- VM được provision bằng Terraform (mỗi subscription sinh viên một workspace); triển khai qua `scripts/stack.sh` (xem Phần 9, 9.7.4)
-- Rollback bằng cách triển khai lại tag image trước (`scripts/deploy.sh --tag <sha> azure rollback`)
+- VM được provision bằng Terraform (mỗi subscription sinh viên một workspace); triển khai qua `scripts/deploy/stack.sh` (xem Phần 9, 9.7.4)
+- Rollback bằng cách triển khai lại tag image trước (`scripts/deploy/deploy.sh --tag <sha> azure rollback`)
 - Sao lưu và phục hồi giới hạn ở đĩa VM; volume còn nguyên sau khi deallocate
 
 #### 8.6.4 Chiến lược triển khai
@@ -424,9 +424,9 @@ flowchart LR
 |:-----|:------|:---------|
 | Xây dựng | Xây dựng tất cả dịch vụ và ứng dụng | Mỗi lần đẩy mã |
 | Kiểm thử | Chạy kiểm thử đơn vị và tích hợp | Mỗi lần đẩy mã |
-| Triển khai lên VM Azure | `scripts/stack.sh up` (kéo image GHCR, `compose up -d --wait`) | Mỗi phiên kiểm thử (thủ công) |
+| Triển khai lên VM Azure | `scripts/deploy/stack.sh up` (kéo image GHCR, `compose up -d --wait`) | Mỗi phiên kiểm thử (thủ công) |
 | Kiểm thử trên VM | Chạy kiểm thử khói và xác minh thủ công | Mỗi lần triển khai |
-| Deallocate | `scripts/stack.sh down` sau khi kiểm thử (chỉ tốn chi phí đĩa + IP tĩnh) | Cuối mỗi phiên |
+| Deallocate | `scripts/deploy/stack.sh down` sau khi kiểm thử (chỉ tốn chi phí đĩa + IP tĩnh) | Cuối mỗi phiên |
 
 #### 8.6.5 Health check và ghi nhật ký (PBL6-49)
 
