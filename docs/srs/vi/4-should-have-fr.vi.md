@@ -375,7 +375,7 @@ WebSocket Realtime Notifications cung cấp thông báo trong ứng dụng tức
 
 | ID | Yêu cầu | Tiêu chí chấp nhận |
 |:---|:--------|:-------------------|
-| WS-01-01 | Hệ thống hỗ trợ kết nối WebSocket cho người dùng đã xác thực | - Điểm cuối WebSocket: `/ws/notifications`<br>- Kết nối được thiết lập sau khi xác thực JWT<br>- Hỗ trợ nhiều kết nối trên mỗi người dùng |
+| WS-01-01 | Hệ thống hỗ trợ kết nối WebSocket cho người dùng đã xác thực | - Điểm cuối WebSocket: `/ws/notifications`<br>- Kết nối được thiết lập sau khi xác thực JWT<br>- Web: handshake mang cookie access token HttpOnly (không đặt token trên URL); endpoint xác thực từ cookie đó và kiểm tra header `Origin`<br>- Hỗ trợ nhiều kết nối trên mỗi người dùng |
 | WS-01-02 | Hệ thống gửi thông báo thời gian thực đến nhà tuyển dụng khi có người ứng tuyển | - Thông báo: "Ứng tuyển mới cho [Tiêu đề công việc]"<br>- Bao gồm tên ứng viên và thời gian<br>- Liên kết đến chi tiết ứng tuyển |
 | WS-01-03 | Hệ thống gửi thông báo thời gian thực đến người tìm việc khi trạng thái ứng tuyển thay đổi | - Thông báo: "Ứng tuyển của bạn cho [Tiêu đề công việc] đã được [Trạng thái]"<br>- Bao gồm trạng thái và thời gian<br>- Liên kết đến chi tiết ứng tuyển |
 | WS-01-04 | Hệ thống gửi thông báo thời gian thực khi tin tuyển dụng mới được đăng (tùy chọn) | - Thông báo: "Việc làm mới: [Tiêu đề công việc] tại [Công ty]"<br>- Cho người dùng đã lưu tìm kiếm hoặc tùy chọn<br>- Liên kết đến chi tiết tin |

@@ -586,8 +586,9 @@ sequenceDiagram
     Auth->>DB: Lưu refresh_tokens (expiry_date, is_revoked=false)
     Auth-->>Gateway: JWT + Refresh Token
     Gateway-->>Client: JWT + Refresh Token
+    Note over Client,Gateway: Web (X-Auth-Transport: cookie): cả hai token nằm trong cookie HttpOnly, token trong body là null
 
-    Client->>Gateway: POST /api/auth/refresh (refreshToken)
+    Client->>Gateway: POST /api/auth/refresh (refreshToken, hoặc cookie trên web)
     Gateway->>Auth: Chuyển tiếp
     Auth->>DB: Kiểm tra token_hash, expiry_date > now(), is_revoked=false
     alt reuse phát hiện (token đã thu hồi nhưng dùng lại)
