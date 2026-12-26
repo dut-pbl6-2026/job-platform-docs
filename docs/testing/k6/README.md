@@ -1,6 +1,6 @@
 # k6 Load Test — Local Gateway (PBL6-67)
 
-Script: `load-test.js`. A 100-VU load test on the main read endpoints and login, through the gateway at `http://localhost:5000/api`.
+Script: `tests/load/load-test.js` in job-platform-infra. A 100-VU load test on the main read endpoints and login, through the gateway at `http://localhost:5000/api`.
 
 **Scope and limits**
 - Runs on WSL2; all services are in one compose file (`job-platform-infra/docker-compose.yml`). This is **not production**, and the results do **not** represent Azure or any other deployment environment.
@@ -9,23 +9,7 @@ Script: `load-test.js`. A 100-VU load test on the main read endpoints and login,
 
 ## How to run
 
-Requirements: the local stack is running (gateway :5000, search-svc :5003, job-svc :5002, auth-svc :5001). To run with Docker (no k6 install needed):
-
-```bash
-docker run --rm --network host \
-  -v "$PWD":/scripts:ro \
-  grafana/k6 run --summary-export=/scripts/summary.json /scripts/load-test.js
-```
-
-If k6 is already installed (tested with k6 v2.4.0):
-
-```bash
-k6 run load-test.js
-# Đổi gốc API nếu cần (vẫn phải là localhost):
-BASE_URL=http://localhost:5000/api k6 run load-test.js
-```
-
-`--network host` is required with Docker so that `localhost:5000` points to the host machine. The run takes about 3 minutes (30s ramp, 2 min hold, 10s ramp-down).
+See `tests/load` in [job-platform-infra](https://github.com/dut-pbl6-2026/job-platform-infra).
 
 ## Scenarios
 

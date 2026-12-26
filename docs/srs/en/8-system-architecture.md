@@ -382,7 +382,7 @@ flowchart TB
 **Characteristics:**
 - Deployed to Microsoft Azure (Azure for Students credit): ONE Linux VM (e.g. `Standard_B2s_v2`, 8 GB) runs the full `docker-compose.prod.yml` from GHCR images (see Part 9, 9.6.1)
 - PostgreSQL, Redis, Elasticsearch and Kafka are self-hosted by the compose stack on the VM; only Caddy is published (gateway and web sit behind it)
-- Started only when testing (`scripts/stack.sh up`) and deallocated afterwards (`stack.sh down`)
+- Started only when testing (`scripts/deploy/stack.sh up`) and deallocated afterwards (`stack.sh down`)
 - Used for user testing and validation
 
 #### 8.6.3 Production / Demo Environment (Azure VM)
@@ -401,8 +401,8 @@ flowchart TB
 **Characteristics:**
 - Same single-VM compose stack as 8.6.2; no auto-scaling (vertical resize of the VM only)
 - Health checks (`/health`, `/health/ready`) and structured JSON logs (see 8.6.5)
-- VM provisioned with Terraform (one workspace per student subscription); deployment through `scripts/stack.sh` (see Part 9, 9.7.4)
-- Rollback by redeploying a previous image tag (`scripts/deploy.sh --tag <sha> azure rollback`)
+- VM provisioned with Terraform (one workspace per student subscription); deployment through `scripts/deploy/stack.sh` (see Part 9, 9.7.4)
+- Rollback by redeploying a previous image tag (`scripts/deploy/deploy.sh --tag <sha> azure rollback`)
 - Backup and recovery are limited to the VM disk; volumes persist across deallocation
 
 #### 8.6.4 Deployment Strategy
@@ -424,9 +424,9 @@ flowchart LR
 |:-----|:------------|:----------|
 | Build | Build all services and applications | Every code push |
 | Test | Run unit and integration tests | Every code push |
-| Deploy to Azure VM | `scripts/stack.sh up` (pull GHCR images, `compose up -d --wait`) | Per test session (manual) |
+| Deploy to Azure VM | `scripts/deploy/stack.sh up` (pull GHCR images, `compose up -d --wait`) | Per test session (manual) |
 | Test on the VM | Run smoke tests and manual verification | Every deployment |
-| Deallocate | `scripts/stack.sh down` after testing (disk + static IP cost only) | End of every session |
+| Deallocate | `scripts/deploy/stack.sh down` after testing (disk + static IP cost only) | End of every session |
 
 #### 8.6.5 Health Checks and Logging (PBL6-49)
 

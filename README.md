@@ -1,41 +1,23 @@
 # job-platform-docs
 
-Central documentation and governance repository for the **Vietnam Job Platform** (`pbl6`) project.
+Requirements, plans, conventions and brand assets of the Vietnam Job Platform (`pbl6`). No
+application code.
 
-This is the **meta/docs repository** of the [dut-pbl6-2026](https://github.com/dut-pbl6-2026) organization. It contains all planning, requirements, and governance artifacts; actual source code lives in the dedicated `job-platform-*` repositories.
+## More
 
-## Contents
+| Path | Contents |
+|:--|:--|
+| [docs/master-plan.md](docs/master-plan.md) | Master plan, architecture, team |
+| [docs/srs/en](docs/srs/en), [docs/srs/vi](docs/srs/vi) | Software Requirements Specification |
+| [docs/api-conventions.md](docs/api-conventions.md) | Naming, pagination, enums |
+| [docs/ai](docs/ai), [docs/web](docs/web), [docs/infra](docs/infra) | Specs and runbooks |
+| [docs/testing](docs/testing) | Test cases and results |
+| [docs/backlog/open-items.md](docs/backlog/open-items.md) | Open items |
+| [docs/audit](docs/audit) | Security and code-quality audit |
+| [brand](brand/README.md) | Vialo logo and icons |
+| [.github/git-strategy.md](.github/git-strategy.md) | Branching, commits, releases |
 
-| Path | Description |
-|:-----|:------------|
-| `docs/master-plan.md` / `.vi.md` | 16-week master plan, architecture, team assignments (EN/VI) |
-| `docs/srs/en/` | Software Requirements Specification (English) |
-| `docs/srs/vi/` | Software Requirements Specification (Vietnamese) |
-| `docs/api-conventions.md` / `.vi.md` | API conventions: naming, pagination, enums, known deviations (EN/VI) |
-| `.github/git-strategy.md` | Git branching, commit, and release conventions |
+Most documents exist in English and Vietnamese (`*.vi.md`); update both together.
 
-## Related Repositories
-
-All repositories are hosted under the [dut-pbl6-2026](https://github.com/dut-pbl6-2026) organization:
-
-- `job-platform-shared` — shared kernel, DTOs, event contracts (NuGet package)
-- `job-platform-auth-svc` — authentication & authorization service
-- `job-platform-job-svc` — job posting & category management service
-- `job-platform-search-svc` — Elasticsearch search service
-- `job-platform-app-svc` — job application & CV management service
-- `job-platform-profile-svc` — user profile service
-- `job-platform-notif-svc` — notification service
-- `job-platform-gateway` — API gateway (YARP)
-- `job-platform-web` — React web app
-- `job-platform-mobile` — Flutter mobile app
-- `job-platform-crawler` — Python Scrapy crawler
-- `job-platform-ai-svc` — AI copilot & resume scoring (optional)
-- `job-platform-infra` — Docker Compose (dev + prod), Azure VM deployment scripts, K8s manifests
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Languages
-
-Documentation is maintained in both English and Vietnamese; each document links to its counterpart.
+- Run the full stack and the tests: [job-platform-infra](https://github.com/dut-pbl6-2026/job-platform-infra)
+- How to change these documents: [CONTRIBUTING.md](CONTRIBUTING.md)

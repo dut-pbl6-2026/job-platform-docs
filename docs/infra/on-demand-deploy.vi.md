@@ -1,7 +1,7 @@
 # Triển khai demo theo nhu cầu (Azure)
 
 > **Trạng thái:** Nháp · **Bản gương:** [`on-demand-deploy.md`](on-demand-deploy.md)
-> **Chủ sở hữu:** `job-platform-infra` (`scripts/stack.sh`, `terraform/`)
+> **Chủ sở hữu:** `job-platform-infra` (`scripts/deploy/stack.sh`, `terraform/`)
 > **Runbook:** `job-platform-infra/docs/azure-on-demand.md`
 
 ## 1. Vì sao stack không chạy 24/7
@@ -28,22 +28,22 @@ bản demo. Xoá dữ liệu là hành động riêng, có xác nhận (`stack.s
 | `gh` | `mise install` | đọc tag image trên GHCR |
 | Docker + compose | hệ thống | build image cục bộ, hoặc chạy compose trên host bất kỳ |
 
-`scripts/preflight.sh` kiểm tra tất cả (chỉ đọc) và in cách sửa từng mục thiếu. Cloudflare là tuỳ
-chọn: chỉ cần bản ghi `A`, quản lý bằng `scripts/cloudflare-dns.sh` với token `Zone:DNS:Edit`.
+`scripts/deploy/preflight.sh` kiểm tra tất cả (chỉ đọc) và in cách sửa từng mục thiếu. Cloudflare là tuỳ
+chọn: chỉ cần bản ghi `A`, quản lý bằng `scripts/deploy/cloudflare-dns.sh` với token `Zone:DNS:Edit`.
 Không dùng wrangler (Workers/Pages).
 
 ## 3. Triển khai lần đầu
 
 ```bash
 az login
-scripts/preflight.sh
+scripts/deploy/preflight.sh
 
 # Tạo RG, VNet/NSG, IP tĩnh + DNS label, VM (Docker qua cloud-init). Không có lịch tự tắt.
 # Ghi envs/azure.local, sinh envs/.env.prod, cập nhật DNS, rồi deallocate VM.
-scripts/stack.sh bootstrap --domain demo.example.com
+scripts/deploy/stack.sh bootstrap --domain demo.example.com
 
-scripts/stack.sh up     # boot, pull, migrate, health, smoke công khai
-scripts/stack.sh        # trạng thái: power, URL, tag image, chi phí
+scripts/deploy/stack.sh up     # boot, pull, migrate, health, smoke công khai
+scripts/deploy/stack.sh        # trạng thái: power, URL, tag image, chi phí
 ```
 
 `bootstrap` hỏi xác nhận (vì tạo tài nguyên tính tiền). Thêm `--admin-cidr <ip>/32` để giới hạn SSH
@@ -56,8 +56,8 @@ mẫu. SMTP không có thông tin thật vẫn khởi động nhưng không gử
 ## 4. Mỗi buổi demo
 
 ```bash
-scripts/stack.sh up        # ~3–5 phút
-scripts/stack.sh down      # deallocate, dữ liệu giữ nguyên
+scripts/deploy/stack.sh up        # ~3–5 phút
+scripts/deploy/stack.sh down      # deallocate, dữ liệu giữ nguyên
 ```
 
 | Tiện ích | Tác dụng |
@@ -80,10 +80,10 @@ lần và `gcloud` không tạo được, nhưng có thể lưu trong Secret Man
 lịch sử shell.
 
 ```bash
-scripts/gcloud-smtp.sh guide                                  # các bước tạo App Password (thủ công, cần 2-Step Verification)
-scripts/gcloud-smtp.sh bootstrap --enable-api --user you@gmail.com --from you@gmail.com
-scripts/gcloud-smtp.sh pull                                   # ghi SMTP_* vào envs/.env.prod
-scripts/gcloud-smtp.sh test --to you@gmail.com                # đăng nhập và gửi thử một mail
+scripts/deploy/gcloud-smtp.sh guide                                  # các bước tạo App Password (thủ công, cần 2-Step Verification)
+scripts/deploy/gcloud-smtp.sh bootstrap --enable-api --user you@gmail.com --from you@gmail.com
+scripts/deploy/gcloud-smtp.sh pull                                   # ghi SMTP_* vào envs/.env.prod
+scripts/deploy/gcloud-smtp.sh test --to you@gmail.com                # đăng nhập và gửi thử một mail
 ```
 
 `prod-env.sh --smtp-gcloud` gọi luôn bước pull khi sinh file env; `check` chỉ đọc (tài khoản, project,
@@ -95,7 +95,7 @@ gửi sẽ log lỗi; stack không từ chối boot.
 ## 5. Image và phiên bản
 
 Mỗi repo publish image với kiểu tag riêng (`<sha>`, `sha-<ngắn>`, `<sha>-type-raw`), nên **không có
-một tag chung cho cả stack**. `scripts/pin-images.sh` đọc phiên bản mới nhất có tag của từng package
+một tag chung cho cả stack**. `scripts/deploy/pin-images.sh` đọc phiên bản mới nhất có tag của từng package
 trên GHCR và ghi `AUTH_TAG … WEB_TAG` vào `envs/.env.prod`; compose ưu tiên các khoá này hơn
 `IMAGE_TAG`. `stack.sh up` chạy script đó tự động và không bao giờ ghim `latest`, nên hai lần `up`
 không có image mới sẽ chạy đúng bản cũ.

@@ -133,8 +133,8 @@ The following strategies keep the infrastructure within the Azure for Students c
 
 | Strategy | Description | Implementation |
 |:---------|:------------|:---------------|
-| **Single On-Demand VM** | One Azure VM runs the full compose stack; start only when testing, deallocate afterwards (deallocated = disk + static IP cost only) | `scripts/stack.sh up` / `down`; opt-in `up --hours N` auto-shutdown |
-| **Student Credit Rotation** | Use Azure for Students credit (3 accounts x $100, not pooled); rotate to the next subscription when credit runs low | `AZURE_SUBSCRIPTION_ID` + re-run `scripts/azure-provision.sh` |
+| **Single On-Demand VM** | One Azure VM runs the full compose stack; start only when testing, deallocate afterwards (deallocated = disk + static IP cost only) | `scripts/deploy/stack.sh up` / `down`; opt-in `up --hours N` auto-shutdown |
+| **Student Credit Rotation** | Use Azure for Students credit (3 accounts x $100, not pooled); rotate to the next subscription when credit runs low | `AZURE_SUBSCRIPTION_ID` + re-run `scripts/deploy/azure-provision.sh` |
 | **Free Tier Utilization** | Use Always Free tiers for services outside the compose stack | Cloudflare R2, GHCR, GitHub Actions, Grafana Cloud (Supabase, Upstash, Bonsai kept as alternatives) |
 | **Egress Cost Avoidance** | Use services with free data transfer (egress) | Cloudflare R2 provides free egress |
 | **AI API Cost Management** | Use free tier LLM providers strategically | Gemini for high-volume requests, OpenAI credits for prototyping |
@@ -247,27 +247,27 @@ flowchart TB
 | 1 | Build all services and applications | CI/CD (GitHub Actions) | All builds pass |
 | 2 | Run all automated tests (optional SonarCloud analysis) | CI/CD (GitHub Actions) | All tests pass |
 | 3 | Package Docker images and push to GHCR | CI/CD (GitHub Actions) | Images pushed successfully |
-| 4 | Start the VM and deploy: `scripts/stack.sh up` (starts VM, pins images, syncs compose and env, pulls images, `up -d --wait`) | TM1 | Containers healthy |
+| 4 | Start the VM and deploy: `scripts/deploy/stack.sh up` (starts VM, pins images, syncs compose and env, pulls images, `up -d --wait`) | TM1 | Containers healthy |
 | 5 | Run smoke tests (`/health` through the gateway, `/health/ready` per service) | All | Key endpoints respond |
 | 6 | Invite users for testing | All | Users can access the environment |
 | 7 | Collect and address feedback | All | Issues resolved |
-| 8 | Deallocate: `scripts/stack.sh down` | TM1 | VM deallocated (disk + static IP cost only) |
+| 8 | Deallocate: `scripts/deploy/stack.sh down` | TM1 | VM deallocated (disk + static IP cost only) |
 
-The VM is created once with Terraform (`terraform/`, see 9.7.4; `scripts/azure-provision.sh` remains as a fallback). Both scripts support `--dry-run`.
+The VM is created once with Terraform (`terraform/`, see 9.7.4; `scripts/deploy/azure-provision.sh` remains as a fallback). Both scripts support `--dry-run`.
 
 #### 9.7.2 Rollback and Credit Management
 
 | Step | Action | Owner | Validation |
 |:-----|:-------|:------|:-----------|
-| 1 | Roll back to a previous image tag: `scripts/deploy.sh --tag <previous-sha> azure rollback` | TM1 | Previous version healthy |
+| 1 | Roll back to a previous image tag: `scripts/deploy/deploy.sh --tag <previous-sha> azure rollback` | TM1 | Previous version healthy |
 | 2 | Never remove volumes (`docker compose down -v`) | TM1 | Data preserved across sessions |
-| 3 | Always deallocate after testing; check `scripts/stack.sh status` | TM1 | VM not running idle |
+| 3 | Always deallocate after testing; check `scripts/deploy/stack.sh status` | TM1 | VM not running idle |
 | 4 | When credit runs low, rotate to the next student subscription and re-provision | TM1 | New VM up; data re-seeded |
 | 5 | Update documentation | All | Documentation reflects the environment |
 
 #### 9.7.3 Deployment Pipeline
 
-There is no automatic deploy: CI builds, tests and publishes images to GHCR only; every deploy (`scripts/stack.sh`) and every `terraform apply` is run manually. The diagram shows the manual flow.
+There is no automatic deploy: CI builds, tests and publishes images to GHCR only; every deploy (`scripts/deploy/stack.sh`) and every `terraform apply` is run manually. The diagram shows the manual flow.
 
 ```mermaid
 flowchart LR
@@ -290,7 +290,7 @@ flowchart LR
 | `terraform/` (`azurerm ~> 4`, pinned) | Resource group, VNet/subnet, NSG (SSH restricted to `admin_cidr`; 80, 443 and optional gateway port), Standard static public IP with DNS label, NIC, Ubuntu 24.04 VM (`Standard_B2s_v2`, 64 GB StandardSSD, cloud-init installs Docker + compose plugin), and an optional VM shutdown schedule (off by default; 15:00 UTC = 22:00 Vietnam time when enabled) |
 | One workspace per subscription | `envs/sub1\|sub2\|sub3.tfvars` with one Terraform workspace/state each; optional `azurerm` remote backend; tfstate and tfvars are git-ignored. Rotating to the next student subscription = new workspace + `apply` |
 
-`scripts/azure-provision.sh` is kept only as a no-Terraform fallback.
+`scripts/deploy/azure-provision.sh` is kept only as a no-Terraform fallback.
 
 ---
 
@@ -329,7 +329,7 @@ To ensure free tier limits and the Azure credit are not exceeded, the following 
 | Resource | Metric | Alert Threshold | Action |
 |:---------|:-------|:-----------------|:-------|
 | **Azure credit** | Remaining credit per student subscription | Running low (check Azure Cost Management) | Rotate to the next subscription |
-| **Azure VM** | Power state | Running while nobody is testing | Run `scripts/stack.sh down` |
+| **Azure VM** | Power state | Running while nobody is testing | Run `scripts/deploy/stack.sh down` |
 | **Supabase** (if used) | Storage usage | > 400 MB | Archive old data |
 | **Supabase** (if used) | Database connections | > 15 | Increase pooling limits |
 | **Upstash** (if used) | Commands/day | > 8,000 | Optimise caching strategy |
@@ -346,7 +346,7 @@ To ensure free tier limits and the Azure credit are not exceeded, the following 
 |:-----|:------------|:-------|:-------------------|
 | **Free tier resource exhaustion** | Medium | High | Monitor usage metrics; upgrade only if necessary |
 | **Azure credit exhaustion** | Medium | High | Deallocate the VM after every session; opt-in auto-shutdown (`up --hours N`); rotate to the next student subscription (3 x $100, not pooled); data does not migrate and must be re-seeded |
-| **VM left running** | Medium | Medium | `scripts/stack.sh down`; check `scripts/stack.sh status`; stopping the OS inside the VM does not stop billing |
+| **VM left running** | Medium | Medium | `scripts/deploy/stack.sh down`; check `scripts/deploy/stack.sh status`; stopping the OS inside the VM does not stop billing |
 | **Student subscription restrictions** (region/SKU/quota) | Medium | Medium | Check `az vm list-skus` / `az vm list-usage` first; region and size are parameters of the provisioning script |
 | **API rate limiting (AI services)** | Medium | Low | Implement caching and rate limiting; use Gemini for high-volume requests |
 | **Data persistence across service restarts** | Low | High | Data lives on the VM disk (Docker volumes) and survives deallocation; never `down -v`; there is no managed-service backup in the test environment |
