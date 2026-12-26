@@ -225,7 +225,7 @@ Dịch vụ Ứng tuyển quản lý quy trình ứng tuyển. Nó cho phép ng�
 | ID | Yêu cầu | Tiêu chí chấp nhận |
 |:---|:--------|:-------------------|
 | APP-01-01 | Hệ thống cho phép người tìm việc ứng tuyển vào một công việc | - Điểm cuối ứng tuyển: `POST /api/applications`<br>- Gửi: job_id, cover_letter (tùy chọn), tải lên file CV<br>- CV được lưu trong lưu trữ đối tượng |
-| APP-01-02 | Hệ thống ngăn chặn ứng tuyển trùng lặp | - Người dùng chỉ có thể ứng tuyển một lần cho mỗi công việc<br>- Trả về 409 Conflict nếu đã ứng tuyển |
+| APP-01-02 | Hệ thống ngăn chặn ứng tuyển trùng lặp | - Người dùng chỉ có thể ứng tuyển một lần cho mỗi công việc<br>- Trả về `409 ALREADY_APPLIED` nếu đã ứng tuyển<br>- Tin có trạng thái khác Active (ví dụ Closed hoặc Deleted) trả về `409 JOB_NOT_ACCEPTING_APPLICATIONS`, để client phân biệt được hai trường hợp; tin không tồn tại trả về `404`<br>- Cả hai phản hồi 409 có dạng `{ message, errorCode }`; client rẽ nhánh theo `errorCode`, không dựa vào `message` |
 | APP-01-03 | Hệ thống cho phép người tìm việc xem lịch sử ứng tuyển | - Điểm cuối GET: `GET /api/applications/me`<br>- Hỗ trợ phân trang<br>- Bộ lọc theo trạng thái |
 | APP-01-04 | Hệ thống cho phép người tìm việc xem chi tiết ứng tuyển | - Điểm cuối GET: `GET /api/applications/{id}`<br>- Trả về chi tiết đầy đủ ứng tuyển<br>- Chỉ người nộp đơn mới có thể truy cập |
 | APP-01-05 | Hệ thống cho phép nhà tuyển dụng xem ứng tuyển cho các tin của họ | - Điểm cuối GET: `GET /api/applications/job/{jobId}`<br>- Chỉ nhà tuyển dụng sở hữu tin mới được xem<br>- Phân trang và bộ lọc trạng thái |
@@ -235,7 +235,7 @@ Dịch vụ Ứng tuyển quản lý quy trình ứng tuyển. Nó cho phép ng�
 
 | Điểm cuối | Phương thức | Body yêu cầu | Phản hồi | Quy tắc xác thực |
 |:----------|:------------|:-------------|:---------|:-----------------|
-| `/api/applications` | POST | FormData: job_id, cover_letter, cv_file | `{ id, message }` | Người dùng phải được xác thực; công việc phải tồn tại; không có ứng tuyển trùng lặp |
+| `/api/applications` | POST | FormData: job_id, cover_letter, cv_file | `{ id, message }` | Người dùng phải được xác thực; công việc phải tồn tại và đang Active (`409 JOB_NOT_ACCEPTING_APPLICATIONS`); không có ứng tuyển trùng lặp (`409 ALREADY_APPLIED`) |
 | `/api/applications/me` | GET | Query: status, page, size | Phản hồi phân trang | Người dùng phải được xác thực |
 | `/api/applications/{id}` | GET | - | ApplicationDetailDTO | Người dùng phải là ứng viên hoặc chủ sở hữu công việc |
 | `/api/applications/job/{jobId}` | GET | Query: status, page, size | Phản hồi phân trang | Người dùng phải là nhà tuyển dụng sở hữu công việc |
