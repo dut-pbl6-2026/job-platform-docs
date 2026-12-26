@@ -71,6 +71,7 @@ During a migration, the legacy flat fields (`companyName`, `categoryName`) may s
 | Free-text search is `q` | `GET /api/search/jobs?q=dotnet`, `GET /api/admin/users?q=lan@` |
 | Multi-value filters are comma-separated. Values of **one** parameter are OR-ed, different parameters are AND-ed | `employmentType=FullTime,PartTime&location=Hà Nội` |
 | Skills accept `skillOp=or` (default) or `skillOp=and` | `skills=C#,SQL&skillOp=and` |
+| Job search takes `region=north`, `central` or `south` (one value; any other is 400). A job matches when its location names a province of that region, current or former; Thanh Hóa and Nghệ An are central, and so is the Central Highlands. With `location` both must match. A job with no province in its location (for example Remote) is in no region | `region=central`, `region=south&location=Quận 1` |
 | A filter that targets another resource takes its **id** | `category=<categoryId UUID>` |
 | Sorting uses `sortBy` with a fixed token list | `relevance` (default), `created_at_desc`, `created_at_asc`, `salary_desc`, `salary_asc` |
 
